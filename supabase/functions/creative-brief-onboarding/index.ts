@@ -136,7 +136,7 @@ const BRAND_CANVAS_INSTRUCTIONS = `Write a brand canvas in clean markdown with e
 One sharp paragraph: who they are, what they stand for, and why it matters. No fluff.
 
 ## 02 · Target Audience & Empathy Profile
-Primary and secondary audience with psychographic detail. Then, specialized from the real estate empathy defaults above using this client's specialty/focus/tier/objection: their top 3-4 fears, top 3-4 desires, and the beliefs standing in the way of buying.
+Primary and secondary audience with psychographic detail. Then, specialized from the real estate empathy defaults above using this client's specialty/focus/tier/objection: their top 3-4 fears, top 3-4 desires, and the beliefs standing in the way of buying. When the brief includes the client's own audience answers (worries, wants, frustrations, beliefs, what they need to know, questions they ask, things they say), build this section from those answers first — they come from the client — and use the defaults only to fill gaps. Use those answers in the Content Pillars and Content Concepts too (e.g. a concept that answers one of their most-asked questions).
 
 ## 03 · Tone of Voice
 4–5 voice principles, each with a one-line description and a concrete example of what this sounds like in a caption.
@@ -250,6 +250,13 @@ function buildBriefText(brief: any): string {
 **Camera comfort:** ${str(brief.camera_comfort || brief.cameraComfort)}
 **Content resources:** ${arr(brief.content_resources || brief.contentResources)}
 **Personal hook:** ${str(brief.personal_hook || brief.personalHook)}
+**Their audience — worries:** ${arr(brief.audience_fears)}
+**Their audience — wants:** ${arr(brief.audience_desires)}
+**Their audience — frustrations:** ${arr(brief.audience_frustrations)}
+**Their audience — already believes:** ${arr(brief.audience_beliefs)}
+**Their audience — needs to know to succeed:** ${arr(brief.audience_needs)}
+**Their audience — questions they ask most:** ${str(brief.audience_questions)}
+**Their audience — things they often say:** ${str(brief.audience_says)}
 
 ---
 
@@ -883,6 +890,13 @@ async function saveBrandCanvasToDrive(
     `**Camera comfort:** ${brief.camera_comfort || brief.cameraComfort || "—"}`,
     `**Content resources:** ${arr(brief.content_resources || brief.contentResources)}`,
     `**Personal hook:** ${brief.personal_hook || brief.personalHook || "—"}`,
+    `**Audience worries:** ${arr(brief.audience_fears)}`,
+    `**Audience wants:** ${arr(brief.audience_desires)}`,
+    `**Audience frustrations:** ${arr(brief.audience_frustrations)}`,
+    `**Audience beliefs:** ${arr(brief.audience_beliefs)}`,
+    `**Audience needs to know:** ${arr(brief.audience_needs)}`,
+    `**Questions they ask:** ${brief.audience_questions || "—"}`,
+    `**What they often say:** ${brief.audience_says || "—"}`,
   ].join("\n");
   await saveDriveFile("brief.md", briefContent, folderId, token);
 
