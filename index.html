@@ -430,7 +430,7 @@
     <div class="sidebar-logo">Marketingverse<span class="logo-dot"></span></div>
     <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
     <div class="sidebar-headline">Let's build your brand presence.</div>
-    <p class="sidebar-sub">This takes about 7 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.</p>
+    <p class="sidebar-sub">This takes about 8 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.</p>
     <ul class="progress-list" id="progressList">
       <li class="active" data-step="0"><div class="step-dot">1</div> Client info</li>
       <li data-step="1"><div class="step-dot">2</div> Brand voice</li>
@@ -438,7 +438,8 @@
       <li data-step="3"><div class="step-dot">4</div> Real estate profile</li>
       <li data-step="4"><div class="step-dot">5</div> Visual identity</li>
       <li data-step="5"><div class="step-dot">6</div> Content direction</li>
-      <li data-step="6"><div class="step-dot">7</div> Review & launch</li>
+      <li data-step="6"><div class="step-dot">7</div> Your audience</li>
+      <li data-step="7"><div class="step-dot">8</div> Review & launch</li>
     </ul>
     <div class="sidebar-footer">Marketingverse &middot; Secured</div>
   </aside>
@@ -448,7 +449,7 @@
 
     <!-- Step 0: Client Info -->
     <div class="section active" id="step-0">
-      <div class="section-eyebrow">Step 1 of 7</div>
+      <div class="section-eyebrow">Step 1 of 8</div>
       <h1 class="section-title">Tell us about you.</h1>
       <p class="section-desc">Basic information so we can set up your workspace and brand assets correctly.</p>
 
@@ -482,7 +483,7 @@
 
     <!-- Step 1: Brand Voice -->
     <div class="section" id="step-1">
-      <div class="section-eyebrow">Step 2 of 7</div>
+      <div class="section-eyebrow">Step 2 of 8</div>
       <h1 class="section-title">How does your brand speak?</h1>
       <p class="section-desc">We use this to write copy that sounds unmistakably like you — not like a template.</p>
 
@@ -521,7 +522,7 @@
 
     <!-- Step 2: Goals & Platforms -->
     <div class="section" id="step-2">
-      <div class="section-eyebrow">Step 3 of 7</div>
+      <div class="section-eyebrow">Step 3 of 8</div>
       <h1 class="section-title">What do you want to achieve?</h1>
       <p class="section-desc">Your goals shape which content pillars we build and which platforms we prioritize.</p>
 
@@ -556,7 +557,7 @@
 
     <!-- Step 3: Real Estate Profile (NEW) -->
     <div class="section" id="step-3">
-      <div class="section-eyebrow">Step 4 of 7</div>
+      <div class="section-eyebrow">Step 4 of 8</div>
       <h1 class="section-title">Your real estate profile.</h1>
       <p class="section-desc">Help us understand your niche and market so every piece of content speaks to the right buyer or seller.</p>
 
@@ -629,7 +630,7 @@
 
     <!-- Step 4: Visual Identity (was step-3) -->
     <div class="section" id="step-4">
-      <div class="section-eyebrow">Step 5 of 7</div>
+      <div class="section-eyebrow">Step 5 of 8</div>
       <h1 class="section-title">What should your brand look like?</h1>
       <p class="section-desc">Pick an aesthetic direction and your colors. We'll use this to generate your moodboard, brand guide, and first posts.</p>
 
@@ -689,7 +690,7 @@
 
     <!-- Step 5: Content Direction (was step-4) -->
     <div class="section" id="step-5">
-      <div class="section-eyebrow">Step 6 of 7</div>
+      <div class="section-eyebrow">Step 6 of 8</div>
       <h1 class="section-title">What's your story?</h1>
       <p class="section-desc">The more you share here, the better the content. Don't hold back.</p>
 
@@ -759,13 +760,95 @@
 
       <div class="nav">
         <button class="btn-back" onclick="back(5)">← Back</button>
-        <button class="btn-next" onclick="next(5)">Review brief <span class="arrow">→</span></button>
+        <button class="btn-next" onclick="next(5)">Continue <span class="arrow">→</span></button>
       </div>
     </div>
 
-    <!-- Step 6: Review (was step-5) -->
+    <!-- Step 6: Your audience (owner 2026-12-04: short picks about the client's own customers, for better content) -->
     <div class="section" id="step-6">
-      <div class="section-eyebrow">Step 7 of 7</div>
+      <div class="section-eyebrow">Step 7 of 8</div>
+      <h1 class="section-title">Get inside your clients' heads.</h1>
+      <p class="section-desc">Quick picks about the people you want to reach. This is what makes your content feel like it's talking to them. Everything here is optional.</p>
+
+      <div class="field">
+        <label>What worries them most? <span class="optional">select all that apply</span></label>
+        <div class="tags" id="fearTags">
+          <span class="tag" onclick="toggleTag(this)">Paying too much / wasting money</span>
+          <span class="tag" onclick="toggleTag(this)">Making the wrong decision</span>
+          <span class="tag" onclick="toggleTag(this)">Being pressured or sold to</span>
+          <span class="tag" onclick="toggleTag(this)">Hidden costs or surprises</span>
+          <span class="tag" onclick="toggleTag(this)">Not understanding the process</span>
+          <span class="tag" onclick="toggleTag(this)">Feeling judged or embarrassed</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What do they want most? <span class="optional">select all that apply</span></label>
+        <div class="tags" id="desireTags">
+          <span class="tag" onclick="toggleTag(this)">A great deal</span>
+          <span class="tag" onclick="toggleTag(this)">Building wealth / financial security</span>
+          <span class="tag" onclick="toggleTag(this)">A better lifestyle</span>
+          <span class="tag" onclick="toggleTag(this)">Peace of mind for their family</span>
+          <span class="tag" onclick="toggleTag(this)">Saving time, less hassle</span>
+          <span class="tag" onclick="toggleTag(this)">An expert they can trust</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What frustrates them right now? <span class="optional">select all that apply</span></label>
+        <div class="tags" id="frustrationTags">
+          <span class="tag" onclick="toggleTag(this)">They don't know where to start</span>
+          <span class="tag" onclick="toggleTag(this)">Prices feel too high</span>
+          <span class="tag" onclick="toggleTag(this)">Too much information, too many opinions</span>
+          <span class="tag" onclick="toggleTag(this)">A bad past experience</span>
+          <span class="tag" onclick="toggleTag(this)">No time</span>
+          <span class="tag" onclick="toggleTag(this)">The process feels slow or confusing</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What do they already believe? <span class="optional">true or not, select all that apply</span></label>
+        <div class="tags" id="beliefTags">
+          <span class="tag" onclick="toggleTag(this)">"Now is not a good time"</span>
+          <span class="tag" onclick="toggleTag(this)">"It's too expensive for me"</span>
+          <span class="tag" onclick="toggleTag(this)">"I can figure it out myself online"</span>
+          <span class="tag" onclick="toggleTag(this)">"They're all the same"</span>
+          <span class="tag" onclick="toggleTag(this)">"It's too complicated"</span>
+          <span class="tag" onclick="toggleTag(this)">"I'm not ready yet"</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What gets them excited? <span class="optional">select all that apply</span></label>
+        <div class="tags" id="motivatorTags">
+          <span class="tag" onclick="toggleTag(this)">Real success stories</span>
+          <span class="tag" onclick="toggleTag(this)">Seeing real results and numbers</span>
+          <span class="tag" onclick="toggleTag(this)">Before &amp; after transformations</span>
+          <span class="tag" onclick="toggleTag(this)">Practical tips they can use today</span>
+          <span class="tag" onclick="toggleTag(this)">Behind the scenes and real life</span>
+          <span class="tag" onclick="toggleTag(this)">Local lifestyle and community</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>The questions you get asked most <span class="optional">optional</span></label>
+        <input type="text" id="audienceQuestions" placeholder='e.g. "Where do I start?", "How much do I need?", "Is now a good time?"' />
+      </div>
+
+      <div class="field">
+        <label>Something your clients often say <span class="optional">optional</span></label>
+        <input type="text" id="audienceSays" placeholder='e.g. "I feel lost", "I&#39;ll wait until prices drop"' />
+      </div>
+
+      <div class="nav">
+        <button class="btn-back" onclick="back(6)">← Back</button>
+        <button class="btn-next" onclick="next(6)">Review brief <span class="arrow">→</span></button>
+      </div>
+    </div>
+
+    <!-- Step 7: Review -->
+    <div class="section" id="step-7">
+      <div class="section-eyebrow">Step 8 of 8</div>
       <h1 class="section-title">Looks good?</h1>
       <p class="section-desc">Review your brief below, then launch. We'll create your Slack workspace, brand guide, and first content assets automatically.</p>
 
@@ -781,7 +864,7 @@
       </div>
 
       <div class="nav">
-        <button class="btn-back" onclick="back(6)">← Edit</button>
+        <button class="btn-back" onclick="back(7)">← Edit</button>
         <button class="btn-next" onclick="submitBrief()" id="launchBtn">Launch onboarding <span class="arrow">→</span></button>
       </div>
     </div>
@@ -907,8 +990,8 @@ function updateForIndustry() {
   // Update sidebar subtitle with estimated time
   const subEl = document.querySelector('.sidebar-sub');
   if (subEl) subEl.textContent = t(skipRE
-    ? 'This takes about 5 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.'
-    : 'This takes about 7 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.');
+    ? 'This takes about 6 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.'
+    : 'This takes about 8 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.');
 
   // Update differentiator label + placeholder
   const diffLabel = document.getElementById('differentiatorLabel');
@@ -927,10 +1010,10 @@ function updateForIndustry() {
   if (objGen) objGen.style.display = skipRE ? 'block' : 'none';
 
   // Update step eyebrow labels for all steps
-  const total = skipRE ? 6 : 7;
+  const total = skipRE ? 7 : 8;
   [
     ['step-0', 1], ['step-1', 2], ['step-2', 3], ['step-3', 4],
-    ['step-4', skipRE ? 4 : 5], ['step-5', skipRE ? 5 : 6], ['step-6', skipRE ? 6 : 7]
+    ['step-4', skipRE ? 4 : 5], ['step-5', skipRE ? 5 : 6], ['step-6', skipRE ? 6 : 7], ['step-7', skipRE ? 7 : 8]
   ].forEach(([id, num]) => {
     const el = document.querySelector(`#${id} .section-eyebrow`);
     if (el) el.textContent = t(`Step ${num} of ${total}`);
@@ -975,8 +1058,8 @@ function next(from) {
   if (from === 5) {
     if (!val('promote')) { alert(t('Please tell us what you want to promote on social media.')); return; }
     if (!val('differentiator')) { alert(t(skipRE ? 'Please tell us what makes you different from competitors.' : 'Please tell us what makes you different from other agents.')); return; }
-    buildReview();
   }
+  if (from === 6) buildReview();
   currentStep = from + 1;
   if (skipRE && currentStep === 3) currentStep = 4;
   showStep(currentStep);
@@ -1052,6 +1135,15 @@ function buildReview() {
     camera_comfort:    getRadioValue('cameraGroup'),
     content_resources: getTagValues('resourcesTags'),
     personal_hook:     val('personalHook'),
+
+    // Audience insights (owner 2026-12-04)
+    audience_fears:         getTagValues('fearTags'),
+    audience_desires:       getTagValues('desireTags'),
+    audience_frustrations:  getTagValues('frustrationTags'),
+    audience_beliefs:       getTagValues('beliefTags'),
+    audience_motivators:    getTagValues('motivatorTags'),
+    audience_questions:     val('audienceQuestions'),
+    audience_says:          val('audienceSays'),
     form_language:     lang,
   };
 
@@ -1090,12 +1182,21 @@ function buildReview() {
     ['Resources',        tl(brief.content_resources) || '—'],
     ['Personal hook',    brief.personal_hook || '—'],
     ['Compliance',       brief.dosAndDonts || '—'],
+    ['Their worries',    tl(brief.audience_fears) || '—'],
+    ['What they want',   tl(brief.audience_desires) || '—'],
+    ['Frustrations',     tl(brief.audience_frustrations) || '—'],
+    ['Beliefs',          tl(brief.audience_beliefs) || '—'],
+    ['What excites them', tl(brief.audience_motivators) || '—'],
+    ['Common questions', esc(brief.audience_questions) || '—'],
+    ['What they say',    esc(brief.audience_says) || '—'],
   ].filter(([, v]) => v && v !== '—');
 
   document.getElementById('reviewGrid').innerHTML = rows
     .map(([k,v]) => `<div class="review-row"><div class="review-key">${t(k)}</div><div class="review-val">${v}</div></div>`)
     .join('');
 }
+
+function esc(s) { return String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 
 function setLog(id, status) {
   const el = document.getElementById(`log-${id}`);
@@ -1143,6 +1244,13 @@ POSITIONING GOAL: ${brief.positioning_goal||'Not specified'}
 CAMERA COMFORT: ${brief.camera_comfort||'Not specified'}
 CONTENT RESOURCES: ${(brief.content_resources||[]).join(', ')||'Not specified'}
 PERSONAL HOOK: ${brief.personal_hook||'Not specified'}
+AUDIENCE FEARS: ${(brief.audience_fears||[]).join(', ')||'Not specified'}
+AUDIENCE DESIRES: ${(brief.audience_desires||[]).join(', ')||'Not specified'}
+AUDIENCE FRUSTRATIONS: ${(brief.audience_frustrations||[]).join(', ')||'Not specified'}
+AUDIENCE BELIEFS: ${(brief.audience_beliefs||[]).join(', ')||'Not specified'}
+WHAT EXCITES THEM: ${(brief.audience_motivators||[]).join(', ')||'Not specified'}
+QUESTIONS THEY ASK: ${brief.audience_questions||'Not specified'}
+WHAT THEY SAY: ${brief.audience_says||'Not specified'}
 COMPETITORS/INSPIRATION: ${brief.competitors||'Not specified'}
 DOS AND DONTS: ${brief.dosAndDonts||'Not specified'}
 
@@ -1198,7 +1306,7 @@ STEPS TO EXECUTE IN ORDER:
     logIds.forEach(id => setLog(id, 'error'));
     alert(t('Something went wrong. Please try again or contact us directly.'));
     document.getElementById('launchBtn').disabled = false;
-    showStep(6);
+    showStep(7);
   }
 }
 
@@ -1210,8 +1318,8 @@ let industryChecked = false;
 const ES = {
   'Client Onboarding — Marketingverse': 'Onboarding de clientes — Marketingverse',
   "Let's build your brand presence.": 'Construyamos la presencia de tu marca.',
-  'This takes about 7 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.': 'Toma unos 7 minutos. Tus respuestas van directo a nuestro equipo de contenido — sin intermediarios, sin demoras.',
-  'This takes about 5 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.': 'Toma unos 5 minutos. Tus respuestas van directo a nuestro equipo de contenido — sin intermediarios, sin demoras.',
+  'This takes about 8 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.': 'Toma unos 8 minutos. Tus respuestas van directo a nuestro equipo de contenido — sin intermediarios, sin demoras.',
+  'This takes about 6 minutes. Your answers go directly into our content pipeline — no middlemen, no delays.': 'Toma unos 6 minutos. Tus respuestas van directo a nuestro equipo de contenido — sin intermediarios, sin demoras.',
   'Client info': 'Tus datos', 'Brand voice': 'Voz de marca', 'Goals & platforms': 'Objetivos y redes',
   'Real estate profile': 'Perfil inmobiliario', 'Visual identity': 'Identidad visual', 'Content direction': 'Dirección de contenido',
   'Review & launch': 'Revisar y enviar', 'Marketingverse · Secured': 'Marketingverse · Seguro',
@@ -1306,7 +1414,36 @@ const ES = {
   'e.g. NAR advertising rules, no stock photos, always use real people, Fair Housing disclosures required…': 'ej. reglas de publicidad de NAR, sin fotos de stock, siempre personas reales, avisos de Fair Housing…',
   'Existing content or assets to reference': 'Contenido o material existente de referencia',
   'Google Drive or Dropbox link to photos, past posts, brand materials…': 'Link de Google Drive o Dropbox con fotos, publicaciones anteriores, material de marca…',
-  // Step 7
+  // Step 7: Your audience
+  'Your audience': 'Tu público', "Get inside your clients' heads.": 'Entra en la mente de tus clientes.',
+  "Quick picks about the people you want to reach. This is what makes your content feel like it's talking to them. Everything here is optional.": 'Respuestas rápidas sobre las personas a las que quieres llegar. Así tu contenido les habla directamente. Todo aquí es opcional.',
+  'What worries them most?': '¿Qué es lo que más les preocupa?',
+  'Paying too much / wasting money': 'Pagar de más / perder dinero', 'Making the wrong decision': 'Tomar la decisión equivocada',
+  'Being pressured or sold to': 'Sentirse presionados a comprar', 'Hidden costs or surprises': 'Costos ocultos o sorpresas',
+  'Not understanding the process': 'No entender el proceso', 'Feeling judged or embarrassed': 'Sentirse juzgados o avergonzados',
+  'What do they want most?': '¿Qué es lo que más quieren?', 'A great deal': 'Un buen negocio',
+  'Building wealth / financial security': 'Crear patrimonio / seguridad financiera', 'A better lifestyle': 'Un mejor estilo de vida',
+  'Peace of mind for their family': 'Tranquilidad para su familia', 'Saving time, less hassle': 'Ahorrar tiempo y complicaciones',
+  'An expert they can trust': 'Un experto en quien confiar',
+  'What frustrates them right now?': '¿Qué les frustra hoy?', "They don't know where to start": 'No saben por dónde empezar',
+  'Prices feel too high': 'Los precios parecen muy altos', 'Too much information, too many opinions': 'Demasiada información, demasiadas opiniones',
+  'A bad past experience': 'Una mala experiencia anterior', 'No time': 'No tienen tiempo',
+  'The process feels slow or confusing': 'El proceso parece lento o confuso',
+  'What do they already believe?': '¿Qué creen ya?', 'true or not, select all that apply': 'sea cierto o no, elige todas las que apliquen',
+  '"Now is not a good time"': '"No es buen momento"', '"It\'s too expensive for me"': '"Es muy caro para mí"',
+  '"I can figure it out myself online"': '"Lo puedo resolver yo solo en internet"', '"They\'re all the same"': '"Todos son iguales"',
+  '"It\'s too complicated"': '"Es muy complicado"', '"I\'m not ready yet"': '"Todavía no estoy listo"',
+  'What gets them excited?': '¿Qué los entusiasma?', 'Real success stories': 'Historias reales de éxito',
+  'Seeing real results and numbers': 'Ver resultados y números reales', 'Before & after transformations': 'Transformaciones de antes y después',
+  'Practical tips they can use today': 'Consejos prácticos que pueden usar hoy', 'Behind the scenes and real life': 'Detrás de cámaras y vida real',
+  'Local lifestyle and community': 'Estilo de vida local y comunidad',
+  'The questions you get asked most': 'Las preguntas que más te hacen',
+  'e.g. "Where do I start?", "How much do I need?", "Is now a good time?"': 'ej. "¿Por dónde empiezo?", "¿Cuánto necesito?", "¿Es buen momento?"',
+  'Something your clients often say': 'Algo que tus clientes dicen seguido',
+  'e.g. "I feel lost", "I\'ll wait until prices drop"': 'ej. "Me siento perdido", "Voy a esperar a que bajen los precios"',
+  'Their worries': 'Sus preocupaciones', 'What they want': 'Lo que quieren', 'Frustrations': 'Frustraciones', 'Beliefs': 'Creencias',
+  'What excites them': 'Lo que los entusiasma', 'Common questions': 'Preguntas frecuentes', 'What they say': 'Lo que dicen',
+  // Step 8
   'Looks good?': '¿Todo bien?',
   "Review your brief below, then launch. We'll create your Slack workspace, brand guide, and first content assets automatically.": 'Revisa tus respuestas y envía. Prepararemos tu canal de Slack, tu guía de marca y tus primeros materiales.',
   "What we'll create": 'Lo que vamos a preparar', 'Slack channel': 'Canal de Slack', 'Your dedicated brand workspace': 'Tu espacio de trabajo dedicado',
@@ -1373,7 +1510,7 @@ function applyLang() {
   document.title = t('Client Onboarding — Marketingverse');
   document.querySelectorAll('.lang-switch button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   if (industryChecked) updateForIndustry();
-  if (document.getElementById('step-6').classList.contains('active')) buildReview();
+  if (document.getElementById('step-7').classList.contains('active')) buildReview();
 }
 (function initLang() {
   // Remember each option's English value before anything is translated
