@@ -819,14 +819,14 @@
       </div>
 
       <div class="field">
-        <label>What gets them excited? <span class="optional">select all that apply</span></label>
-        <div class="tags" id="motivatorTags">
-          <span class="tag" onclick="toggleTag(this)">Real success stories</span>
-          <span class="tag" onclick="toggleTag(this)">Seeing real results and numbers</span>
-          <span class="tag" onclick="toggleTag(this)">Before &amp; after transformations</span>
-          <span class="tag" onclick="toggleTag(this)">Practical tips they can use today</span>
-          <span class="tag" onclick="toggleTag(this)">Behind the scenes and real life</span>
-          <span class="tag" onclick="toggleTag(this)">Local lifestyle and community</span>
+        <label>What do they most need to know to succeed? <span class="optional">pick up to 2</span></label>
+        <div class="tags" id="needTags">
+          <span class="tag" onclick="toggleTagMax(this, 2)">What it really costs</span>
+          <span class="tag" onclick="toggleTagMax(this, 2)">How the process works, step by step</span>
+          <span class="tag" onclick="toggleTagMax(this, 2)">Which option is right for them</span>
+          <span class="tag" onclick="toggleTagMax(this, 2)">Financing and payment options</span>
+          <span class="tag" onclick="toggleTagMax(this, 2)">When is the right time</span>
+          <span class="tag" onclick="toggleTagMax(this, 2)">How to avoid costly mistakes</span>
         </div>
       </div>
 
@@ -924,6 +924,10 @@ function handleLogoUpload(input) {
 }
 
 function toggleTag(el) { el.classList.toggle('selected'); }
+function toggleTagMax(el, max) {
+  if (!el.classList.contains('selected') && el.parentElement.querySelectorAll('.tag.selected').length >= max) return;
+  el.classList.toggle('selected');
+}
 
 function selectRadio(groupId, el) {
   document.querySelectorAll(`#${groupId} .radio-pill`).forEach(p => p.classList.remove('selected'));
@@ -1141,7 +1145,7 @@ function buildReview() {
     audience_desires:       getTagValues('desireTags'),
     audience_frustrations:  getTagValues('frustrationTags'),
     audience_beliefs:       getTagValues('beliefTags'),
-    audience_motivators:    getTagValues('motivatorTags'),
+    audience_needs:         getTagValues('needTags'),
     audience_questions:     val('audienceQuestions'),
     audience_says:          val('audienceSays'),
     form_language:     lang,
@@ -1186,7 +1190,7 @@ function buildReview() {
     ['What they want',   tl(brief.audience_desires) || '—'],
     ['Frustrations',     tl(brief.audience_frustrations) || '—'],
     ['Beliefs',          tl(brief.audience_beliefs) || '—'],
-    ['What excites them', tl(brief.audience_motivators) || '—'],
+    ['Need to know',     tl(brief.audience_needs) || '—'],
     ['Common questions', esc(brief.audience_questions) || '—'],
     ['What they say',    esc(brief.audience_says) || '—'],
   ].filter(([, v]) => v && v !== '—');
@@ -1248,7 +1252,7 @@ AUDIENCE FEARS: ${(brief.audience_fears||[]).join(', ')||'Not specified'}
 AUDIENCE DESIRES: ${(brief.audience_desires||[]).join(', ')||'Not specified'}
 AUDIENCE FRUSTRATIONS: ${(brief.audience_frustrations||[]).join(', ')||'Not specified'}
 AUDIENCE BELIEFS: ${(brief.audience_beliefs||[]).join(', ')||'Not specified'}
-WHAT EXCITES THEM: ${(brief.audience_motivators||[]).join(', ')||'Not specified'}
+WHAT THEY NEED TO KNOW TO SUCCEED: ${(brief.audience_needs||[]).join(', ')||'Not specified'}
 QUESTIONS THEY ASK: ${brief.audience_questions||'Not specified'}
 WHAT THEY SAY: ${brief.audience_says||'Not specified'}
 COMPETITORS/INSPIRATION: ${brief.competitors||'Not specified'}
@@ -1433,16 +1437,16 @@ const ES = {
   '"Now is not a good time"': '"No es buen momento"', '"It\'s too expensive for me"': '"Es muy caro para mí"',
   '"I can figure it out myself online"': '"Lo puedo resolver yo solo en internet"', '"They\'re all the same"': '"Todos son iguales"',
   '"It\'s too complicated"': '"Es muy complicado"', '"I\'m not ready yet"': '"Todavía no estoy listo"',
-  'What gets them excited?': '¿Qué los entusiasma?', 'Real success stories': 'Historias reales de éxito',
-  'Seeing real results and numbers': 'Ver resultados y números reales', 'Before & after transformations': 'Transformaciones de antes y después',
-  'Practical tips they can use today': 'Consejos prácticos que pueden usar hoy', 'Behind the scenes and real life': 'Detrás de cámaras y vida real',
-  'Local lifestyle and community': 'Estilo de vida local y comunidad',
+  'What do they most need to know to succeed?': '¿Qué necesitan saber para tener éxito?', 'pick up to 2': 'elige hasta 2',
+  'What it really costs': 'Cuánto cuesta realmente', 'How the process works, step by step': 'Cómo funciona el proceso, paso a paso',
+  'Which option is right for them': 'Qué opción es la correcta para ellos', 'Financing and payment options': 'Opciones de financiamiento y pago',
+  'When is the right time': 'Cuál es el momento indicado', 'How to avoid costly mistakes': 'Cómo evitar errores costosos',
   'The questions you get asked most': 'Las preguntas que más te hacen',
   'e.g. "Where do I start?", "How much do I need?", "Is now a good time?"': 'ej. "¿Por dónde empiezo?", "¿Cuánto necesito?", "¿Es buen momento?"',
   'Something your clients often say': 'Algo que tus clientes dicen seguido',
   'e.g. "I feel lost", "I\'ll wait until prices drop"': 'ej. "Me siento perdido", "Voy a esperar a que bajen los precios"',
   'Their worries': 'Sus preocupaciones', 'What they want': 'Lo que quieren', 'Frustrations': 'Frustraciones', 'Beliefs': 'Creencias',
-  'What excites them': 'Lo que los entusiasma', 'Common questions': 'Preguntas frecuentes', 'What they say': 'Lo que dicen',
+  'Need to know': 'Lo que necesitan saber', 'Common questions': 'Preguntas frecuentes', 'What they say': 'Lo que dicen',
   // Step 8
   'Looks good?': '¿Todo bien?',
   "Review your brief below, then launch. We'll create your Slack workspace, brand guide, and first content assets automatically.": 'Revisa tus respuestas y envía. Prepararemos tu canal de Slack, tu guía de marca y tus primeros materiales.',
