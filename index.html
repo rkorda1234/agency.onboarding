@@ -924,6 +924,16 @@ function handleLogoUpload(input) {
 }
 
 function toggleTag(el) { el.classList.toggle('selected'); }
+// The welcome message's brief button links ?c=<client id>, so the brief attaches to that exact client even if
+// another email is typed. Kept for this tab only (sessionStorage), so one browser filling briefs for several clients never mixes them up.
+function briefClientId() {
+  const ok = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || '');
+  let c = new URLSearchParams(location.search).get('c');
+  try { if (ok(c)) sessionStorage.setItem('mv_brief_client', c); else c = sessionStorage.getItem('mv_brief_client'); } catch (e) {}
+  return ok(c) ? c.toLowerCase() : null;
+}
+briefClientId();
+
 function toggleTagMax(el, max) {
   if (!el.classList.contains('selected') && el.parentElement.querySelectorAll('.tag.selected').length >= max) return;
   el.classList.toggle('selected');
@@ -1102,6 +1112,7 @@ function buildReview() {
   brief = {
     // Existing fields
     clientName:      val('clientName'),
+    clientId:        briefClientId(),   // personal link from the welcome message (?c=<client id>)
     industry:        val('industry'),
     website:         val('website'),
     handle:          val('handle'),

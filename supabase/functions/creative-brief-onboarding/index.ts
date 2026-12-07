@@ -183,19 +183,6 @@ Five complete, ready-to-execute content pieces, each using a different structure
 - **CTA:** [exact call to action]`;
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/[\s_]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .substring(0, 73);
-}
-
 function buildChannelName(fullName: string): string {
   const { firstName, lastName } = parseName(fullName);
   const cleanPart = (s: string) =>
@@ -485,68 +472,80 @@ async function saveFormSubmission(brief: any, supabase: any): Promise<void> {
   if (error) console.error("[Supabase] form_submissions insert error:", error);
 }
 
-async function upsertClient(
-  brief: any,
-  slackChannelId: string | null,
-  supabase: any
-): Promise<string | null> {
-  const email = brief.clientEmail?.toLowerCase() || null;
-  const phone = brief.clientPhone || brief.phone || null;
-  if (!email && !phone) return null;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const slug = slugify(brief.clientName || "");
+// "@name", "instagram.com/name/", " Name " → "name"
+function igHandle(v: unknown): string {
+  return String(v || "").trim()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "")
+    .replace(/^@+/, "")
+    .split(/[/?\s]/)[0]
+    .toLowerCase();
+}
 
-  let existing: { id: string } | null = null;
+type ExistingClient = { id: string; name: string | null; handle: string | null; slack_channel_id: string | null } | null;
 
-  // Primary: look up by email
-  if (email) {
-    const { data } = await supabase
-      .from("clients")
-      .select("id")
-      .eq("email", email)
-      .eq("agency_id", AGENCY_ID)
-      .maybeSingle();
-    existing = data;
+// The client this brief belongs to: the personal link's client id (?c=… from the welcome message), else the
+// same email, else the same phone. Zoho usually created the row first; its name is the one we keep everywhere.
+async function findExistingClient(brief: any, supabase: any): Promise<ExistingClient> {
+  const cols = "id, name, handle, slack_channel_id";
+  if (brief.clientId && UUID_RE.test(String(brief.clientId))) {
+    const { data } = await supabase.from("clients").select(cols)
+      .eq("id", String(brief.clientId).toLowerCase()).eq("agency_id", AGENCY_ID).maybeSingle();
+    if (data) return data;
   }
-
-  // Fallback: look up by phone if email didn't match
-  if (!existing && phone) {
+  const email = brief.clientEmail?.toLowerCase() || null;
+  if (email) {
+    const { data } = await supabase.from("clients").select(cols).eq("email", email).eq("agency_id", AGENCY_ID).maybeSingle();
+    if (data) return data;
+  }
+  const phone = brief.clientPhone || brief.phone || null;
+  if (phone) {
     try {
-      const { data } = await supabase
-        .from("clients")
-        .select("id")
-        .eq("phone", phone)
-        .eq("agency_id", AGENCY_ID)
-        .maybeSingle();
-      if (data) existing = data;
+      const { data } = await supabase.from("clients").select(cols).eq("phone", phone).eq("agency_id", AGENCY_ID).maybeSingle();
+      if (data) return data;
     } catch {
       // phone column may not exist — safe to ignore
     }
   }
+  return null;
+}
+
+async function upsertClient(
+  brief: any,
+  slackChannelId: string | null,
+  supabase: any,
+  existing: ExistingClient
+): Promise<string | null> {
+  const email = brief.clientEmail?.toLowerCase() || null;
+  const handle = igHandle(brief.handle);
+
+  if (existing?.id) {
+    // Never change the name (the calendar name, set at subscription time) or a handle the team already set.
+    // brand_name keeps what the client typed as their brand / business name.
+    const updatePayload: Record<string, unknown> = {
+      brand_name: brief.clientName || null,
+      industry: brief.industry || null,
+      website: brief.website || null,
+      status: "active",
+    };
+    if (handle && !String(existing.handle || "").trim()) updatePayload.handle = handle;
+    if (slackChannelId) updatePayload.slack_channel_id = slackChannelId;
+    await supabase.from("clients").update(updatePayload).eq("id", existing.id);
+    return existing.id;
+  }
+
+  if (!email && !(brief.clientPhone || brief.phone)) return null;
 
   const insertPayload: Record<string, unknown> = {
     name: brief.clientName,
-    handle: slug,
+    handle,
     brand_name: brief.clientName,
     industry: brief.industry || null,
     website: brief.website || null,
     status: "active",
   };
   if (slackChannelId) insertPayload.slack_channel_id = slackChannelId;
-
-  if (existing?.id) {
-    // Don't update name — set at subscription time; brand_name and other fields come from form
-    const updatePayload: Record<string, unknown> = {
-      brand_name: brief.clientName,
-      handle: slug,
-      industry: brief.industry || null,
-      website: brief.website || null,
-      status: "active",
-    };
-    if (slackChannelId) updatePayload.slack_channel_id = slackChannelId;
-    await supabase.from("clients").update(updatePayload).eq("id", existing.id);
-    return existing.id;
-  }
 
   const { data: inserted, error } = await supabase
     .from("clients")
@@ -979,7 +978,15 @@ Please schedule your Onboarding Zoom Meeting with the team so we can connect and
 
 // ─── Main background processor ────────────────────────────────────────────────
 async function processOnboarding(brief: any, supabase: any): Promise<void> {
-  const clientName = brief.clientName || "New Client";
+  let existing: ExistingClient = null;
+  try {
+    existing = await findExistingClient(brief, supabase);
+    if (existing) console.log(`[Supabase] Brief belongs to existing client ${existing.id} (${existing.name})`);
+  } catch (err) {
+    console.error("[Supabase] Existing client lookup error:", err);
+  }
+  // The calendar name (Zoho's) wins, so Slack, Canva, Drive and the canvas all carry the same name.
+  const clientName = existing?.name || brief.clientName || "New Client";
   const channelName = buildChannelName(clientName);
   const token = Deno.env.get("SLACK_BOT_TOKEN") || "";
   const fulfillmentChannelId = Deno.env.get("SLACK_FULFILLMENT_CHANNEL_ID") || "";
@@ -987,23 +994,10 @@ async function processOnboarding(brief: any, supabase: any): Promise<void> {
 
   let slackChannelId: string | null = null;
 
-  // 1. Check if client already has a Slack channel (created by subscription step)
-  const clientEmail = brief.clientEmail?.toLowerCase() || null;
-  if (clientEmail) {
-    try {
-      const { data: existingClient } = await supabase
-        .from("clients")
-        .select("slack_channel_id")
-        .eq("email", clientEmail)
-        .eq("agency_id", AGENCY_ID)
-        .maybeSingle();
-      if (existingClient?.slack_channel_id) {
-        slackChannelId = existingClient.slack_channel_id;
-        console.log(`[Slack] Reusing existing channel: ${slackChannelId}`);
-      }
-    } catch (err) {
-      console.error("[Slack] Existing channel lookup error:", err);
-    }
+  // 1. Reuse the client's Slack channel (created by the subscription step)
+  if (existing?.slack_channel_id) {
+    slackChannelId = existing.slack_channel_id;
+    console.log(`[Slack] Reusing existing channel: ${slackChannelId}`);
   }
 
   // 2. Create channel + invite admins only if no existing channel
@@ -1037,7 +1031,7 @@ async function processOnboarding(brief: any, supabase: any): Promise<void> {
   // 4. Upsert client in Supabase
   let clientId: string | null = null;
   try {
-    clientId = await upsertClient(brief, slackChannelId, supabase);
+    clientId = await upsertClient(brief, slackChannelId, supabase, existing);
   } catch (err) {
     console.error("[Supabase] Client upsert error:", err);
   }
