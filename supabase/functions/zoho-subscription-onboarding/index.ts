@@ -154,9 +154,33 @@ function extractClientData(body: Record<string, any>): ExtractedClient {
     (customer?.phone as string | undefined)?.trim() ||
     (sub?.mobile_phone as string | undefined)?.trim() ||
     (sub?.phone as string | undefined)?.trim() ||
+    // Zoho hosted pages / manual subscriptions keep the phone on the contact person (seen 2026-12-17)
+    contactPhone(sub?.contactpersons) ||
+    contactPhone(sub?.contact_persons_associated) ||
+    (customer?.billing_address?.phone as string | undefined)?.trim() ||
     null;
 
   return { clientName, clientEmail, plan, planCode, clientPhone };
+}
+
+function contactPhone(list: unknown): string | null {
+  if (!Array.isArray(list)) return null;
+  for (const p of list) {
+    const v = (p?.mobile as string | undefined)?.trim() || (p?.phone as string | undefined)?.trim();
+    if (v) return v;
+  }
+  return null;
+}
+
+// "+1-3107360725" / "(310) 736-0725" → "+13107360725" (US numbers without a country code get +1)
+function toE164(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return null;
+  if (raw.trim().startsWith("+")) return `+${digits}`;
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return `+${digits}`;
 }
 
 // ─── Step 1 + 2: Slack — ensure channel + join ────────────────────────────────
@@ -566,6 +590,64 @@ async function syncGHLContact(params: {
   return { action: "created", contactId: createdId };
 }
 
+// ─── Intake packages: GHL contact by EXACT email/phone, never rename ───────────
+// (owner 2026-12-17: the test order matched Ricky's own contact through the fuzzy ?query= search and overwrote its name)
+async function syncIntakeContact(params: {
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string | null;
+  tag: string;
+}): Promise<GHLResult & { phoneAdded?: boolean }> {
+  const locationId = requireEnv("GHL_LOCATION_ID");
+  const headers = {
+    Authorization: `Bearer ${requireEnv("GHL_API_KEY")}`,
+    "Content-Type": "application/json",
+    Version: "2021-07-28",
+  };
+  const phone = toE164(params.clientPhone);
+
+  let contact: any = null;
+  const lookups: [string, string | null][] = [["email", params.clientEmail], ["number", phone]];
+  for (const [key, value] of lookups) {
+    if (!value) continue;
+    const url = `${GHL_API_BASE}/contacts/search/duplicate?` + new URLSearchParams({ locationId, [key]: value }).toString();
+    const r = await fetch(url, { headers });
+    if (!r.ok) throw new Error(`GHL duplicate search (${key}) HTTP ${r.status}: ${await r.text()}`);
+    const d = await r.json();
+    if (d?.contact?.id) { contact = d.contact; console.log(`[GHL] Intake: found contact ${contact.id} by ${key}`); break; }
+  }
+
+  if (contact) {
+    const t = await fetch(`${GHL_API_BASE}/contacts/${contact.id}/tags`, {
+      method: "POST", headers, body: JSON.stringify({ tags: [params.tag] }),
+    });
+    if (!t.ok) throw new Error(`GHL add tag HTTP ${t.status}: ${await t.text()}`);
+    // Name and every other field stay as they are; only fill in a phone if the contact has none.
+    let phoneAdded = false;
+    if (phone && !contact.phone) {
+      const u = await fetch(`${GHL_API_BASE}/contacts/${contact.id}`, {
+        method: "PUT", headers, body: JSON.stringify({ phone }),
+      });
+      phoneAdded = u.ok;
+      if (!u.ok) console.warn(`[GHL] Intake: phone update HTTP ${u.status}: ${await u.text()}`);
+    }
+    return { action: "tags_added", contactId: contact.id, phoneAdded };
+  }
+
+  const { firstName, lastName } = parseName(params.clientName);
+  const body: Record<string, unknown> = {
+    locationId, email: params.clientEmail, firstName, lastName, tags: [params.tag], source: "Zoho Billing",
+  };
+  if (phone) body.phone = phone;
+  const c = await fetch(`${GHL_API_BASE}/contacts/`, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!c.ok) throw new Error(`GHL create contact HTTP ${c.status}: ${await c.text()}`);
+  const cd = await c.json();
+  const id = cd.contact?.id ?? cd.id;
+  if (!id) throw new Error(`GHL create contact: no id in response`);
+  console.log(`[GHL] Intake: created contact ${id}`);
+  return { action: "created", contactId: id };
+}
+
 // ─── Main handler ──────────────────────────────────────────────────────────────
 Deno.serve(async (req: Request): Promise<Response> => {
   const requestId = crypto.randomUUID();
@@ -629,31 +711,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // ── One-time intake packages (owner 2026-12-16): NOT a monthly client ──
   // The Avanti Way Start-Up Package ($390 one-time) must not create a calendar client, a Slack channel or the
   // "mverse - client" GHL tag (which starts the monthly-client workflows). It only tags the GHL contact; a GHL workflow
-  // on that tag emails/texts the intake form (onboarding.the-marketingverse.com/startup-brief). One line to the team.
+  // on that tag emails/texts the intake form (onboarding.the-marketingverse.com/startup-brief) and posts to Slack.
   const intakeTag = planCode ? INTAKE_PLANS[planCode] : undefined;
   if (intakeTag) {
-    const res: Record<string, unknown> = { ok: true, requestId, clientName, clientEmail, plan, planCode, intake: true };
+    const res: Record<string, unknown> = {
+      ok: true, requestId, clientName, clientEmail, plan, planCode, intake: true, phone: toE164(clientPhone),
+    };
     try {
-      const g = await syncGHLContact({ clientName, clientEmail, plan, opportunityValue, tags: [intakeTag], clientPhone });
+      const g = await syncIntakeContact({ clientName, clientEmail, clientPhone, tag: intakeTag });
       res.ghlAction = g.action; res.ghlContactId = g.contactId;
+      if (g.phoneAdded) res.ghlPhoneAdded = true;
     } catch (err) {
       res.ghlError = err instanceof Error ? err.message : String(err);
       res.ok = false;
       console.error(`[${requestId}] GHL error (intake): ${res.ghlError}`);
     }
-    const ch = Deno.env.get("SLACK_FULFILLMENT_CHANNEL_ID") || "";
-    if (ch) {
-      try {
-        const text = `*🧰 ${plan || planCode} purchased: ${clientName}*\n• Email: ${clientEmail}${clientPhone ? `\n• Phone: ${clientPhone}` : ""}${opportunityValue ? `\n• Value: $${opportunityValue}` : ""}\n• GHL: ${res.ghlContactId ? `tagged "${intakeTag}", the intake form goes out from GHL` : "⚠️ couldn't tag the contact, send the form by hand"}\n• Not set up as a monthly client (no calendar client, no Slack channel). Answers will arrive here when they fill out the form.`;
-        await fetch(`${SLACK_API}/chat.postMessage`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${requireEnv("SLACK_BOT_TOKEN")}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ channel: ch, text, mrkdwn: true }),
-        });
-      } catch (err) {
-        console.error(`[${requestId}] Slack notify error (intake):`, err);
-      }
-    }
+    // No Slack note here (owner 2026-12-17): the GHL workflow on the tag already posts the order to Slack.
     console.log(`[${requestId}] Intake package done:`, JSON.stringify(res));
     return new Response(JSON.stringify(res), { status: 200, headers: { "Content-Type": "application/json" } });
   }
