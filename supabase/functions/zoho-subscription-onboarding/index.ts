@@ -629,7 +629,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // ── One-time intake packages (owner 2026-12-16): NOT a monthly client ──
   // The Avanti Way Start-Up Package ($390 one-time) must not create a calendar client, a Slack channel or the
   // "mverse - client" GHL tag (which starts the monthly-client workflows). It only tags the GHL contact; a GHL workflow
-  // on that tag emails/texts the intake form (onboarding.the-marketingverse.com/start-up). One line to the team.
+  // on that tag emails/texts the intake form (onboarding.the-marketingverse.com/startup-brief). One line to the team.
   const intakeTag = planCode ? INTAKE_PLANS[planCode] : undefined;
   if (intakeTag) {
     const res: Record<string, unknown> = { ok: true, requestId, clientName, clientEmail, plan, planCode, intake: true };
