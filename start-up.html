@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Start-Up Package — Marketingverse × Avanti Way</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #0a0a0a;
+    --surface: #111111;
+    --surface-2: #1c1c1c;
+    --white: #ffffff;
+    --orange: #FF5500;
+    --orange-dim: rgba(255,85,0,0.12);
+    --muted: rgba(255,255,255,0.4);
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.2);
+    --tight: 'Inter Tight', system-ui, sans-serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --radius: 10px;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--white);
+    min-height: 100vh;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  /* Layout */
+  .page { display: grid; grid-template-columns: 300px minmax(0, 780px); min-height: 100vh; max-width: 1080px; width: 100%; margin: 0 auto; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--black);
+    color: var(--white);
+    padding: 2.5rem 2rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    font-family: var(--tight);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 3rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sidebar-logo .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+    display: inline-block;
+  }
+
+  .sidebar-headline {
+    font-family: var(--tight);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    letter-spacing: -0.03em;
+  }
+
+  .sidebar-sub {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    font-weight: 400;
+  }
+
+  .progress-list { list-style: none; flex: 1; }
+  .progress-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 0.8125rem;
+    color: rgba(255,255,255,0.3);
+    border-bottom: 1px solid var(--border);
+    transition: color var(--transition);
+    font-weight: 400;
+  }
+  .progress-list li.active { color: var(--white); font-weight: 500; }
+  .progress-list li.done { color: rgba(255,255,255,0.45); }
+  .step-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: all var(--transition);
+    font-family: var(--tight);
+  }
+  .progress-list li.active .step-dot {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+  }
+  .progress-list li.done .step-dot {
+    background: rgba(255,255,255,0.1);
+    border-color: transparent;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .sidebar-footer {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.15);
+    margin-top: 2rem;
+    font-weight: 400;
+  }
+
+  /* Main form area */
+  .main {
+    padding: 3.5rem 4rem;
+    max-width: 700px;
+    width: 100%;
+    background: var(--surface);
+    justify-self: center;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp 0.3s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 0.5rem;
+    font-family: var(--tight);
+  }
+
+  .section-title {
+    font-family: var(--tight);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.03em;
+    color: var(--white);
+  }
+
+  .section-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    max-width: 460px;
+    line-height: 1.65;
+  }
+
+  /* Fields */
+  .field { margin-bottom: 1.5rem; }
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+  .field .optional {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-left: 4px;
+  }
+  .field .helper {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  input[type=text], input[type=url], input[type=email], textarea, select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--white);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+    appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-dim);
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  ::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Tag pills */
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    padding: 7px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .tag:hover { border-color: var(--border-hover); color: var(--white); }
+  .tag.selected {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* Radio pills */
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-pill {
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .radio-pill:hover { border-color: var(--border-hover); color: var(--white); }
+  .radio-pill.selected {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* Font preview pills */
+  .tag.font-serif   { font-family: 'Playfair Display', serif; font-style: italic; }
+  .tag.font-sans    { font-family: 'Inter', sans-serif; letter-spacing: -0.02em; }
+  .tag.font-script  { font-family: 'Dancing Script', cursive; font-size: 0.95rem; }
+  .tag.font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.1em; font-size: 0.9rem; }
+  .tag.font-mixed   { font-family: 'Playfair Display', serif; font-style: italic; }
+
+  /* File upload */
+  .file-upload-area {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition);
+    background: var(--surface-2);
+  }
+  .file-upload-area:hover { border-color: var(--orange); }
+  .file-upload-area.has-file { border-color: var(--orange); border-style: solid; }
+  .file-upload-icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .file-upload-text { font-size: 0.875rem; color: var(--white); font-weight: 500; }
+  .file-upload-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .file-name { margin-top: 8px; font-size: 0.8rem; color: var(--orange); display: none; }
+
+  /* Color swatches */
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .swatch {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform var(--transition), border-color var(--transition);
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.selected {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px var(--orange-dim);
+  }
+  .color-customs { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .color-custom { display: flex; align-items: center; gap: 8px; }
+  .color-preview { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); flex-shrink: 0; }
+  .remove-color { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; line-height: 1; }
+  .remove-color:hover { color: #ff4444; }
+  .add-color-btn { background: none; border: 1px dashed var(--border); border-radius: 100px; padding: 5px 14px; font-size: 0.8rem; color: var(--muted); cursor: pointer; transition: all var(--transition); font-family: var(--sans); align-self: flex-start; margin-top: 2px; }
+  .add-color-btn:hover { border-color: var(--orange); color: var(--orange); }
+  input[type=color] {
+    width: 64px; height: 30px;
+    padding: 0 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    background: var(--surface-2);
+  }
+
+  /* Navigation buttons */
+  .nav { display: flex; align-items: center; gap: 12px; margin-top: 2.5rem; }
+  .btn-back {
+    padding: 11px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-back:hover { border-color: var(--border-hover); color: var(--white); }
+  .btn-next {
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: none;
+    background: var(--orange);
+    font-family: var(--tight);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: -0.01em;
+  }
+  .btn-next:hover { background: #e64d00; }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-next .arrow { font-size: 1rem; transition: transform var(--transition); }
+  .btn-next:hover .arrow { transform: translateX(3px); }
+
+  /* Review section */
+  .review-grid { display: grid; gap: 1px; background: var(--border); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+  .review-row { display: grid; grid-template-columns: 150px 1fr; background: var(--surface-2); }
+  .review-key { padding: 11px 16px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--black); font-family: var(--tight); }
+  .review-val { padding: 11px 16px; font-size: 0.875rem; color: var(--white); }
+  .color-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.15); }
+
+  /* Pipeline */
+  .pipeline { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .pipe-header { padding: 10px 16px; background: var(--black); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border-bottom: 1px solid var(--border); font-family: var(--tight); }
+  .pipe-item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-size: 0.8375rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  .pipe-item:last-child { border-bottom: none; }
+  .pipe-icon { font-size: 1rem; width: 28px; text-align: center; }
+  .pipe-label { font-weight: 500; color: var(--white); }
+  .pipe-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+
+  /* Launching state */
+  .launch-screen { text-align: center; padding: 4rem 2rem; }
+  .launch-spinner {
+    width: 44px; height: 44px;
+    border: 2px solid rgba(255,85,0,0.15);
+    border-top-color: var(--orange);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .launch-title { font-family: var(--tight); font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+  .launch-sub { font-size: 0.875rem; color: var(--muted); max-width: 340px; margin: 0 auto 2rem; }
+  .log-list { text-align: left; max-width: 400px; margin: 0 auto; }
+  .log-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    font-size: 0.8375rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    transition: color var(--transition);
+  }
+  .log-item.done { color: var(--white); }
+  .log-item.running { color: var(--orange); }
+  .log-item.error { color: #ff4444; }
+  .log-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .log-item.running .log-dot { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+  /* Success */
+  .success-screen { text-align: center; padding: 4rem 2rem; display: none; }
+  .success-icon { font-size: 2.5rem; margin-bottom: 1.5rem; }
+  .success-title { font-family: var(--tight); font-size: 2rem; font-weight: 700; margin-bottom: 0.75rem; letter-spacing: -0.03em; }
+  .success-sub { font-size: 0.9rem; color: var(--muted); max-width: 380px; margin: 0 auto; line-height: 1.7; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; padding: 1.75rem 1.5rem; }
+    .progress-list { display: none; }
+    .main { padding: 2rem 1.5rem; max-width: 100%; }
+    .aesthetic-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+
+  input[type=tel], input[type=date] {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+    font-family: var(--sans); font-size: 0.875rem; color: var(--white); outline: none; color-scheme: dark;
+  }
+  input[type=tel]:focus, input[type=date]:focus { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-dim); }
+  .err { color: #ff6b6b; font-size: 0.8rem; margin-top: 1rem; display: none; }
+  .hp { position: absolute; left: -9999px; }
+  .lang-switch { display: inline-flex; align-self: flex-start; width: max-content; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 100px; margin-bottom: 1.75rem; }
+  .lang-switch button { background: transparent; border: 0; color: var(--muted); font-family: var(--sans); font-size: 0.78rem; padding: 6px 14px; border-radius: 100px; cursor: pointer; }
+  .lang-switch button.on { background: var(--orange); color: #fff; font-weight: 600; }
+</style>
+<style>
+  .q-num { color: var(--orange); font-family: var(--tight); font-weight: 600; margin-right: 6px; }
+  .venue { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; background: var(--black); }
+  .venue-name { font-family: var(--tight); font-weight: 700; font-size: 1rem; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .venue .field { margin-bottom: 0.9rem; }
+  .venue .field:last-child { margin-bottom: 0; }
+  .event-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .event-row .ev-name { font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+  .check-list { display: grid; gap: 8px; }
+  .check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: rgba(255,255,255,0.8); background: var(--surface-2); transition: border-color var(--transition); }
+  .check:hover { border-color: var(--border-hover); }
+  .check input { color-scheme: dark; accent-color: var(--orange); width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; }
+  .note-box { border: 1px solid var(--orange); background: var(--orange-dim); border-radius: 8px; padding: 12px 14px; font-size: 0.8rem; color: rgba(255,255,255,0.85); margin-bottom: 1.5rem; line-height: 1.55; }
+  .saved { font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+  .review-group { font-family: var(--tight); font-size: 0.72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); padding: 14px 16px 6px; background: var(--surface); }
+  .review-val { white-space: pre-wrap; }
+  @media (max-width: 900px) { .event-row { grid-template-columns: 1fr; gap: 6px; } .review-row { grid-template-columns: 1fr; } }
+</style>
+<style>
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .profile-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .profile-row:last-child { border-bottom: 0; }
+  .profile-row .p-name { font-size: 0.85rem; color: rgba(255,255,255,0.85); padding-top: 6px; font-weight: 500; }
+  .profile-row input { margin-top: 8px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .thumb { position: relative; width: 74px; height: 74px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--black); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: var(--muted); text-align: center; padding: 4px; word-break: break-all; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .thumb .x { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; font-size: 12px; line-height: 20px; z-index: 2; }
+  .thumb.busy::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .thumb .pct { position: absolute; z-index: 1; color: #fff; font-size: 0.75rem; font-weight: 600; }
+  .cond { display: none; }
+  .cond.show { display: block; }
+  .deliv { display: flex; flex-wrap: wrap; gap: 6px; margin: -1rem 0 2rem; }
+  .deliv span { font-size: 0.7rem; padding: 4px 10px; border-radius: 100px; background: var(--orange-dim); color: #ffb48a; }
+  input[type=number] { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-family: var(--sans); font-size: 0.875rem; color: var(--white); outline: none; color-scheme: dark; }
+  @media (max-width: 900px) { .three-col { grid-template-columns: 1fr 1fr; } .profile-row { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="sidebar">
+    <div class="sidebar-logo" style="margin-bottom:0.4rem"><span class="logo-dot"></span> Marketingverse</div>
+    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:1.6rem;letter-spacing:0.02em">× Avanti Way · Agentpreneur Start-Up Package</div>
+    <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
+    <div class="sidebar-headline" data-i18n="headline"></div>
+    <div class="sidebar-sub" data-i18n="sub"></div>
+    <ul class="progress-list" id="progress"></ul>
+    <div class="sidebar-footer">© Marketingverse</div>
+  </aside>
+
+  <main class="main">
+    <form id="f" autocomplete="on" onsubmit="return false">
+      <input class="hp" type="text" name="website_hp" tabindex="-1" autocomplete="off" />
+      <div id="steps"></div>
+    </form>
+    <div class="success-screen" id="done">
+      <div class="success-icon">🚀</div>
+      <div class="success-title" data-i18n="done_t"></div>
+      <div class="success-sub" data-i18n="done_s"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* Start-Up Package intake (Avanti Way). One step per deliverable. Values are always stored in English; the Español switch
+   only changes what the agent sees. Files: photos/logos go straight to storage (signed upload); the contacts file is sent
+   with the answers and only lands in the team's Slack thread. */
+const API = 'https://calendar.the-marketingverse.com/api/onboard/start-up';
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get('k') || '';
+const STORE = 'mv_startup_form';
+
+const UI = {
+  en: { headline: 'Let’s launch your brand.', sub: 'Everything we need to build your business card, flyer, posts, bios and profiles, in one go. About 15 minutes. Your answers save as you type, so you can stop and come back.',
+    next: 'Next', back: 'Back', review: 'Review', send: 'Send', step: 'Step', of: 'of', optional: 'optional', saved: 'Saved',
+    upload: 'Click to upload', upload_sub: 'or drag files here', uploading: 'Uploading…', other: 'Other',
+    done_t: 'You’re all set!', done_s: 'We have everything we need. Your Start-Up Package will be ready in 7–10 business days, and we’ll reach out if anything is missing or to set up your photo appointment.',
+    need_name: 'Please add your full name and a valid email.', wait_up: 'Please wait until your files finish uploading.', err: 'Something went wrong. Please try again.',
+    bad_link: 'This link is missing its access code. Please open the link from your purchase email, or contact hello@the-marketingverse.com.',
+    max3: 'Pick up to 3.', too_big: 'That file is too big. Contacts files can be up to 3 MB. Send a bigger one to hello@the-marketingverse.com.' },
+  es: { headline: 'Lancemos tu marca.', sub: 'Todo lo que necesitamos para tu tarjeta, flyer, posts, biografías y perfiles, de una sola vez. Unos 15 minutos. Tus respuestas se guardan mientras escribes, puedes parar y volver.',
+    next: 'Siguiente', back: 'Atrás', review: 'Revisar', send: 'Enviar', step: 'Paso', of: 'de', optional: 'opcional', saved: 'Guardado',
+    upload: 'Haz clic para subir', upload_sub: 'o arrastra los archivos aquí', uploading: 'Subiendo…', other: 'Otro',
+    done_t: '¡Listo!', done_s: 'Tenemos todo lo que necesitamos. Tu Start-Up Package estará listo en 7–10 días hábiles, y te escribiremos si falta algo o para coordinar tu cita de fotos.',
+    need_name: 'Agrega tu nombre completo y un email válido.', wait_up: 'Espera a que terminen de subir tus archivos.', err: 'Algo salió mal. Inténtalo de nuevo.',
+    bad_link: 'A este link le falta su código de acceso. Abre el link de tu email de compra o escribe a hello@the-marketingverse.com.',
+    max3: 'Elige hasta 3.', too_big: 'El archivo es muy grande. Los contactos pueden pesar hasta 3 MB. Envía uno más grande a hello@the-marketingverse.com.' },
+};
+
+// o(en, es) = an option whose stored value is always the English text.
+const o = (en, es) => ({ v: en, es: es || en });
+const DAYS = [o('Mon','Lun'), o('Tue','Mar'), o('Wed','Mié'), o('Thu','Jue'), o('Fri','Vie'), o('Sat','Sáb'), o('Sun','Dom')];
+
+const STEPS = [
+  { id: 'about', en: 'About you', es: 'Sobre ti',
+    d: { en: 'The basics we print on your card and use on every profile. Please double-check spelling.', es: 'Lo básico que va en tu tarjeta y en todos tus perfiles. Revisa bien la ortografía.' },
+    fields: [
+      { row: [
+        { n: 'full_name', t: 'text', req: true, en: 'Full legal name', es: 'Nombre legal completo', ph: { en: 'As on your license', es: 'Como aparece en tu licencia' }, ac: 'name' },
+        { n: 'card_name', t: 'text', en: 'Name as it should appear on your card and profiles', es: 'Nombre como debe aparecer en tu tarjeta y perfiles', ph: { en: 'e.g. Ana Gómez, PA', es: 'ej. Ana Gómez, PA' }, opt: true },
+      ] },
+      { row: [
+        { n: 'email', t: 'email', req: true, en: 'Email', es: 'Email', ph: { en: 'name@avantiway.com', es: 'nombre@avantiway.com' }, ac: 'email' },
+        { n: 'mobile', t: 'tel', en: 'Mobile', es: 'Celular', ph: { en: '(305) 555-0100', es: '(305) 555-0100' }, ac: 'tel' },
+      ] },
+      { row: [
+        { n: 'office', t: 'text', en: 'Your Avanti Way office', es: 'Tu oficina de Avanti Way', ph: { en: 'e.g. Doral, Weston, Boca', es: 'ej. Doral, Weston, Boca' } },
+        { n: 'office_phone', t: 'tel', en: 'Office phone', es: 'Teléfono de oficina', opt: true },
+      ] },
+      { n: 'title', t: 'radio', en: 'Your title', es: 'Tu título', other: true,
+        o: [o('Sales Associate','Asociado de ventas'), o('Broker Associate','Broker asociado'), o('REALTOR®'), o('Team Leader','Líder de equipo')] },
+      { row: [
+        { n: 'license', t: 'text', en: 'Florida license #', es: 'N.º de licencia de Florida', ph: { en: 'SL1234567', es: 'SL1234567' } },
+        { n: 'nrds', t: 'text', en: 'NRDS ID', es: 'NRDS ID', opt: true, help: { en: 'Helps us verify your Realtor.com profile. It’s on your Realtor association card.', es: 'Nos ayuda a verificar tu perfil de Realtor.com. Está en tu tarjeta de la asociación.' } },
+      ] },
+      { n: 'languages', t: 'tags', en: 'Languages you work in', es: 'Idiomas en los que trabajas', other: true, o: [o('English','Inglés'), o('Spanish','Español'), o('Portuguese','Portugués'), o('French','Francés'), o('Haitian Creole','Criollo haitiano')] },
+      { row: [
+        { n: 'designations', t: 'text', en: 'Designations / certifications', es: 'Designaciones / certificaciones', opt: true, ph: { en: 'e.g. ABR, SRS, CIPS', es: 'ej. ABR, SRS, CIPS' } },
+        { n: 'website', t: 'text', en: 'Your website', es: 'Tu sitio web', opt: true, ph: { en: 'If you have one', es: 'Si tienes uno' } },
+      ] },
+      { n: 'start_date', t: 'date', en: 'When did you join (or will you join) Avanti Way?', es: '¿Cuándo te uniste (o te unirás) a Avanti Way?', opt: true },
+    ] },
+
+  { id: 'photo', en: 'Headshot & logo', es: 'Foto y logo', deliv: ['Photo Appt. Coordination', 'Logo Broker Integration'],
+    d: { en: 'Your headshot goes on your card, flyer, posts and profiles. Your logo (if you have one) is combined with the Avanti Way logo so everything stays compliant.', es: 'Tu foto va en tu tarjeta, flyer, posts y perfiles. Tu logo (si tienes) se combina con el logo de Avanti Way para que todo cumpla las normas.' },
+    fields: [
+      { n: 'headshot_status', t: 'radio', en: 'Do you have a professional headshot?', es: '¿Tienes una foto profesional?',
+        o: [o('Yes, uploading it below','Sí, la subo abajo'), o('I have one, but I’d like a new photo session','Tengo una, pero quiero una nueva sesión'), o('No, I need a photo session','No, necesito una sesión de fotos')] },
+      { n: 'headshot_files', t: 'upload', kind: 'headshot', en: 'Upload your headshot(s)', es: 'Sube tu(s) foto(s)', opt: true, help: { en: 'The largest, original file you have (not a screenshot). Up to 5.', es: 'El archivo original más grande que tengas (no una captura de pantalla). Hasta 5.' }, max: 5 },
+      { cond: ['headshot_status', /session/], fields: [
+        { n: 'shoot_days', t: 'tags', en: 'Best days for your photo session', es: 'Mejores días para tu sesión de fotos', o: DAYS },
+        { n: 'shoot_times', t: 'tags', en: 'Best times', es: 'Mejores horarios', o: [o('Morning','Mañana'), o('Midday','Mediodía'), o('Afternoon','Tarde'), o('Evening','Noche')] },
+        { n: 'shoot_location', t: 'radio', en: 'Where would you like it?', es: '¿Dónde te gustaría?', other: true, o: [o('My Avanti Way office','Mi oficina de Avanti Way'), o('Outdoors','Al aire libre'), o('At a listing','En una propiedad'), o('Studio','Estudio')] },
+        { n: 'shoot_notes', t: 'textarea', en: 'Anything we should know for the shoot?', es: '¿Algo que debamos saber para la sesión?', opt: true, ph: { en: 'Outfit ideas, dates you’re away, the look you want…', es: 'Ideas de ropa, fechas en que no estás, el look que quieres…' } },
+      ] },
+      { n: 'logo_status', t: 'radio', en: 'Do you have a personal or team logo?', es: '¿Tienes un logo personal o de equipo?',
+        o: [o('Yes, uploading it below','Sí, lo subo abajo'), o('No logo: use my name with the Avanti Way logo','Sin logo: usen mi nombre con el logo de Avanti Way')] },
+      { cond: ['logo_status', /^Yes/], fields: [
+        { n: 'logo_files', t: 'upload', kind: 'logo', en: 'Upload your logo', es: 'Sube tu logo', help: { en: 'Best: AI, EPS, SVG or PDF. A PNG with a transparent background also works.', es: 'Ideal: AI, EPS, SVG o PDF. Un PNG con fondo transparente también sirve.' }, max: 4 },
+      ] },
+      { row: [
+        { n: 'team_name', t: 'text', en: 'Team or brand name', es: 'Nombre de tu equipo o marca', opt: true, ph: { en: 'e.g. The Gómez Group', es: 'ej. The Gómez Group' } },
+        { n: 'logo_notes', t: 'text', en: 'Logo notes', es: 'Notas del logo', opt: true, ph: { en: 'Colors you use, what to avoid', es: 'Colores que usas, qué evitar' } },
+      ] },
+    ] },
+
+  { id: 'card', en: 'Business card', es: 'Tarjeta de presentación', deliv: ['Business Card Template'],
+    d: { en: 'We follow the Avanti Way brand rules. Tell us what goes on your card and the feel you like.', es: 'Seguimos las normas de marca de Avanti Way. Dinos qué va en tu tarjeta y el estilo que te gusta.' },
+    fields: [
+      { n: 'card_show', t: 'checks', en: 'Show on the card', es: 'Mostrar en la tarjeta',
+        o: [o('Mobile number','Celular'), o('Office number','Teléfono de oficina'), o('Email'), o('Website','Sitio web'), o('License #','N.º de licencia'), o('Instagram handle','Usuario de Instagram'), o('Languages spoken','Idiomas'), o('Designations','Designaciones'), o('QR code','Código QR')] },
+      { n: 'qr_target', t: 'radio', en: 'If there’s a QR code, where should it go?', es: 'Si lleva código QR, ¿a dónde debe llevar?', other: true,
+        o: [o('Save my contact (vCard)','Guardar mi contacto (vCard)'), o('My website','Mi sitio web'), o('My Instagram','Mi Instagram'), o('My Avanti Way profile','Mi perfil de Avanti Way')] },
+      { n: 'qr_link', t: 'text', en: 'QR link', es: 'Link del QR', opt: true, ph: { en: 'Paste the link if you picked website or other', es: 'Pega el link si elegiste sitio web u otro' } },
+      { n: 'tagline', t: 'text', en: 'A short line under your name', es: 'Una frase corta debajo de tu nombre', opt: true, ph: { en: 'e.g. Your Doral home expert · Se habla español', es: 'ej. Tu experta en Doral · Se habla español' } },
+      { n: 'card_style', t: 'radio', en: 'The feel you like', es: 'El estilo que te gusta',
+        o: [o('Classic & clean','Clásico y limpio'), o('Modern & minimal','Moderno y minimalista'), o('Luxury','Lujo'), o('Bold','Llamativo')] },
+      { n: 'card_notes', t: 'textarea', en: 'Anything else about the card?', es: '¿Algo más sobre la tarjeta?', opt: true, ph: { en: 'A card you like, colors to avoid, vertical or horizontal…', es: 'Una tarjeta que te guste, colores a evitar, vertical u horizontal…' } },
+    ] },
+
+  { id: 'flyer', en: 'Digital flyer', es: 'Flyer digital', deliv: ['Digital Flyer Design'],
+    d: { en: 'One flyer, designed to share online. Pick what it should promote.', es: 'Un flyer, diseñado para compartir en línea. Elige qué debe promocionar.' },
+    fields: [
+      { n: 'flyer_type', t: 'radio', en: 'What should the flyer promote?', es: '¿Qué debe promocionar el flyer?', other: true,
+        o: [o('Introduce me (meet your agent)','Presentarme (conoce a tu agente)'), o('A listing','Una propiedad'), o('An open house','Un open house'), o('Buyer services','Servicios para compradores'), o('Seller services','Servicios para vendedores')] },
+      { cond: ['flyer_type', /listing|open house/i], fields: [
+        { n: 'listing_address', t: 'text', en: 'Property address', es: 'Dirección de la propiedad' },
+        { row3: [
+          { n: 'listing_price', t: 'text', en: 'Price', es: 'Precio' },
+          { n: 'listing_beds', t: 'text', en: 'Beds', es: 'Habitaciones' },
+          { n: 'listing_baths', t: 'text', en: 'Baths', es: 'Baños' },
+        ] },
+        { row: [
+          { n: 'listing_sqft', t: 'text', en: 'Sq ft', es: 'Pies cuadrados' },
+          { n: 'listing_mls', t: 'text', en: 'MLS #', es: 'N.º MLS', opt: true },
+        ] },
+        { n: 'listing_features', t: 'textarea', en: 'Top 3–5 highlights', es: 'Los 3–5 puntos más fuertes', ph: { en: 'Pool, new kitchen, A-rated schools…', es: 'Piscina, cocina nueva, escuelas A…' } },
+        { n: 'open_house', t: 'text', en: 'Open house date & time', es: 'Fecha y hora del open house', opt: true },
+        { n: 'listing_photos_link', t: 'text', en: 'Link to the listing photos', es: 'Link a las fotos de la propiedad', opt: true, ph: { en: 'MLS, Zillow, Google Drive or Dropbox link', es: 'Link de MLS, Zillow, Google Drive o Dropbox' } },
+        { n: 'listing_files', t: 'upload', kind: 'listing', en: 'Or upload up to 6 photos', es: 'O sube hasta 6 fotos', opt: true, max: 6 },
+      ] },
+      { n: 'flyer_cta', t: 'radio', en: 'What should people do?', es: '¿Qué deben hacer las personas?', other: true,
+        o: [o('Call or text me','Llamarme o escribirme'), o('Scan the QR code','Escanear el código QR'), o('Visit my website','Visitar mi sitio web'), o('DM me on Instagram','Escribirme por Instagram')] },
+      { n: 'flyer_language', t: 'radio', en: 'Language', es: 'Idioma', o: [o('English','Inglés'), o('Spanish','Español'), o('Both (two versions)','Ambos (dos versiones)')] },
+      { n: 'flyer_notes', t: 'textarea', en: 'Anything else for the flyer?', es: '¿Algo más para el flyer?', opt: true },
+    ] },
+
+  { id: 'social', en: '3 social posts', es: '3 posts para redes', deliv: ['3 Social Media Posts'],
+    d: { en: 'Three ready-to-post designs with captions. Pick the topics and tell us where you post.', es: 'Tres diseños listos para publicar, con su texto. Elige los temas y dinos dónde publicas.' },
+    fields: [
+      { n: 'post_topics', t: 'tags', max: 3, en: 'Pick 3 topics', es: 'Elige 3 temas',
+        o: [o('I joined Avanti Way','Me uní a Avanti Way'), o('Meet your agent','Conoce a tu agente'), o('Areas I serve','Zonas donde trabajo'), o('Why work with me','Por qué trabajar conmigo'), o('My specialty','Mi especialidad'), o('A current listing','Una propiedad actual'), o('Client testimonial','Testimonio de un cliente'), o('A market tip','Un consejo del mercado')] },
+      { n: 'post_language', t: 'radio', en: 'Language of the posts', es: 'Idioma de los posts', o: [o('English','Inglés'), o('Spanish','Español'), o('Bilingual','Bilingüe')] },
+      { row: [
+        { n: 'ig', t: 'text', en: 'Instagram', es: 'Instagram', opt: true, ph: { en: '@yourhandle', es: '@tuusuario' } },
+        { n: 'fb', t: 'text', en: 'Facebook page', es: 'Página de Facebook', opt: true, ph: { en: 'Link', es: 'Link' } },
+      ] },
+      { row: [
+        { n: 'tiktok', t: 'text', en: 'TikTok', es: 'TikTok', opt: true, ph: { en: '@yourhandle', es: '@tuusuario' } },
+        { n: 'linkedin', t: 'text', en: 'LinkedIn', es: 'LinkedIn', opt: true, ph: { en: 'Link', es: 'Link' } },
+      ] },
+      { n: 'testimonial', t: 'textarea', en: 'A client testimonial we can use', es: 'Un testimonio de cliente que podamos usar', opt: true, ph: { en: 'Paste it with the client’s first name', es: 'Pégalo con el nombre del cliente' } },
+      { n: 'fun_fact', t: 'text', en: 'A fun fact about you for “meet your agent”', es: 'Un dato curioso sobre ti para “conoce a tu agente”', opt: true },
+      { n: 'social_notes', t: 'textarea', en: 'Anything else for the posts?', es: '¿Algo más para los posts?', opt: true, ph: { en: 'Accounts you like, a listing to feature…', es: 'Cuentas que te gustan, una propiedad para mostrar…' } },
+    ] },
+
+  { id: 'bio', en: 'Your bio', es: 'Tu biografía', deliv: ['Professional Profile Bios'],
+    d: { en: 'We write your bio in three lengths (short, medium and long) for Zillow, Realtor.com, Instagram and your website. Real details make it sound like you.', es: 'Escribimos tu biografía en tres largos (corta, media y larga) para Zillow, Realtor.com, Instagram y tu web. Los detalles reales hacen que suene a ti.' },
+    fields: [
+      { n: 'years', t: 'radio', en: 'Years in real estate', es: 'Años en bienes raíces', o: [o('Just getting started','Recién empiezo'), o('1–2'), o('3–5'), o('6–10'), o('10+')] },
+      { n: 'prev_career', t: 'text', en: 'What did you do before real estate?', es: '¿A qué te dedicabas antes de bienes raíces?', opt: true },
+      { n: 'why_re', t: 'textarea', en: 'Why real estate? What do you love about it?', es: '¿Por qué bienes raíces? ¿Qué te gusta de esto?' },
+      { n: 'specialties', t: 'tags', en: 'What you specialize in', es: 'En qué te especializas', other: true,
+        o: [o('First-time buyers','Compradores primerizos'), o('Luxury','Lujo'), o('Investors','Inversionistas'), o('Condos'), o('New construction','Preconstrucción / obra nueva'), o('Relocation','Reubicación'), o('Rentals','Alquileres'), o('Commercial','Comercial'), o('International buyers','Compradores internacionales')] },
+      { n: 'areas', t: 'text', en: 'Cities and neighborhoods you serve', es: 'Ciudades y barrios donde trabajas', ph: { en: 'e.g. Doral, Kendall, Weston', es: 'ej. Doral, Kendall, Weston' } },
+      { n: 'hometown', t: 'text', en: 'Where are you from?', es: '¿De dónde eres?', opt: true },
+      { n: 'personal', t: 'textarea', en: 'Outside of work: family, hobbies, what you’re into', es: 'Fuera del trabajo: familia, pasatiempos, lo que te gusta', opt: true },
+      { n: 'achievements', t: 'textarea', en: 'Wins worth mentioning', es: 'Logros que valga la pena mencionar', opt: true, ph: { en: 'Sales volume, awards, homes sold, reviews', es: 'Volumen de ventas, premios, casas vendidas, reseñas' } },
+      { n: 'community', t: 'text', en: 'Community involvement', es: 'Participación en la comunidad', opt: true, ph: { en: 'Church, school, charities, associations', es: 'Iglesia, escuela, beneficencia, asociaciones' } },
+      { n: 'three_words', t: 'text', en: '3 words your clients would use to describe you', es: '3 palabras que tus clientes usarían para describirte' },
+      { n: 'bio_voice', t: 'radio', en: 'Written as', es: 'Escrita en', o: [o('First person (“I help…”)','Primera persona (“Ayudo a…”)'), o('Third person (“Ana helps…”)','Tercera persona (“Ana ayuda a…”)'), o('Both','Ambas')] },
+      { n: 'avoid', t: 'text', en: 'Anything we should NOT mention?', es: '¿Algo que NO debamos mencionar?', opt: true },
+      { n: 'current_bio', t: 'textarea', en: 'Paste your current bio, if you have one', es: 'Pega tu biografía actual, si tienes una', opt: true },
+    ] },
+
+  { id: 'profiles', en: 'Online profiles', es: 'Perfiles en línea', deliv: ['Online RE Profiles'],
+    d: { en: 'We set up or refresh your profiles with your new photo, bio and Avanti Way details.', es: 'Creamos o actualizamos tus perfiles con tu foto nueva, tu biografía y los datos de Avanti Way.' },
+    fields: [
+      { t: 'note', en: '🔒 Please don’t type passwords into this form. We’ll set up access with you safely after you send it.', es: '🔒 No escribas contraseñas en este formulario. Coordinaremos el acceso contigo de forma segura después de enviarlo.' },
+      { t: 'profiles', en: 'For each platform, tell us what you have', es: 'Para cada plataforma, dinos qué tienes',
+        list: ['Zillow', 'Realtor.com', 'Homes.com', 'Google Business Profile', 'LinkedIn', 'Facebook page', 'Instagram (business)'],
+        o: [o('I have one','Tengo uno'), o('Please create it','Por favor créenlo'), o('Skip','Omitir')] },
+      { n: 'profile_access', t: 'radio', en: 'How should we update them?', es: '¿Cómo los actualizamos?',
+        o: [o('A quick screen-share call with you','Una llamada corta compartiendo pantalla'), o('I’ll add you as a manager where I can','Los agrego como administradores donde pueda'), o('Send me the texts and photos, I’ll update them myself','Envíenme los textos y fotos, yo los actualizo')] },
+      { n: 'profiles_notes', t: 'textarea', en: 'Anything else about your profiles?', es: '¿Algo más sobre tus perfiles?', opt: true, ph: { en: 'e.g. my Zillow still shows my old brokerage', es: 'ej. mi Zillow todavía muestra mi corredora anterior' } },
+    ] },
+
+  { id: 'crm', en: 'Avex CRM contacts', es: 'Contactos para Avex CRM', deliv: ['Avex CRM Contact Upload'],
+    d: { en: 'We upload your contacts into your Avex CRM so you can stay in touch with your sphere from day one.', es: 'Subimos tus contactos a tu Avex CRM para que puedas mantenerte en contacto con tu círculo desde el primer día.' },
+    fields: [
+      { t: 'note', en: '📱 iPhone: export from iCloud.com → Contacts → select all → Export vCard. Google: contacts.google.com → Export → Google CSV. From another CRM: export to CSV or Excel.', es: '📱 iPhone: exporta desde iCloud.com → Contactos → seleccionar todo → Exportar vCard. Google: contacts.google.com → Exportar → CSV de Google. Desde otro CRM: exporta a CSV o Excel.' },
+      { n: 'contacts_file', t: 'contacts', en: 'Upload your contacts file', es: 'Sube tu archivo de contactos', opt: true, help: { en: 'CSV, Excel or vCard, up to 3 MB. It only goes to our team for the upload.', es: 'CSV, Excel o vCard, hasta 3 MB. Solo lo recibe nuestro equipo para la carga.' } },
+      { n: 'contacts_later', t: 'check1', en: 'I’ll send my contacts later / I don’t have a list yet', es: 'Enviaré mis contactos después / Aún no tengo una lista' },
+      { n: 'contacts_source', t: 'tags', en: 'Where do your contacts come from?', es: '¿De dónde vienen tus contactos?', other: true, o: [o('My phone','Mi teléfono'), o('Google contacts','Contactos de Google'), o('A previous CRM','Un CRM anterior'), o('A spreadsheet','Una hoja de cálculo')] },
+      { row: [
+        { n: 'contacts_count', t: 'text', en: 'About how many?', es: '¿Aproximadamente cuántos?', opt: true },
+        { n: 'avex_status', t: 'select', en: 'Can you log in to Avex?', es: '¿Puedes entrar a Avex?', o: [o(''), o('Yes','Sí'), o('Not yet','Todavía no'), o('Not sure','No estoy seguro/a')] },
+      ] },
+      { n: 'contacts_groups', t: 'text', en: 'Groups or tags you’d like', es: 'Grupos o etiquetas que quieres', opt: true, ph: { en: 'e.g. past clients, sphere, leads, investors', es: 'ej. clientes anteriores, círculo, prospectos, inversionistas' } },
+      { n: 'contacts_consent', t: 'check1', en: 'These are people I know and who expect to hear from me.', es: 'Son personas que conozco y que esperan saber de mí.' },
+    ] },
+
+  { id: 'final', en: 'Last details', es: 'Últimos detalles',
+    d: { en: 'Almost done.', es: 'Ya casi terminamos.' },
+    fields: [
+      { n: 'deadline', t: 'text', en: 'Do you need anything by a specific date?', es: '¿Necesitas algo para una fecha específica?', opt: true, ph: { en: 'e.g. cards before my first open house on Jan 10', es: 'ej. tarjetas antes de mi primer open house el 10 de enero' } },
+      { n: 'anything_else', t: 'textarea', en: 'Anything else we should know?', es: '¿Algo más que debamos saber?', opt: true },
+    ] },
+];
+const N = STEPS.length + 1;   // + review
+
+let lang = 'en';
+try { lang = Q.get('lang') || localStorage.getItem('mv_startup_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en'); } catch (e) {}
+if (!UI[lang]) lang = 'en';
+const u = (k) => UI[lang][k] ?? UI.en[k];
+const L = (x) => (x ? (lang === 'es' ? x.es || x.en : x.en) : '');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const state = { files: {}, contacts: null, folder: null, uploading: 0 };   // files[name] = [{kind, path, name, preview}]
+
+// ── render ──
+function label(fd) { return `<label>${esc(L(fd))}${fd.opt ? ` <span class="optional">${u('optional')}</span>` : ''}${fd.max && fd.t === 'tags' ? ` <span class="optional">${u('max3')}</span>` : ''}</label>`; }
+function help(fd) { return fd.help ? `<div class="helper">${esc(L(fd.help))}</div>` : ''; }
+function optLabel(x) { return lang === 'es' ? x.es : x.v; }
+function renderField(fd) {
+  if (fd.row || fd.row3) return `<div class="${fd.row3 ? 'three-col' : 'two-col'}">${(fd.row || fd.row3).map(renderField).join('')}</div>`;
+  if (fd.cond) return `<div class="cond" data-cond="${fd.cond[0]}" data-re="${esc(fd.cond[1].source)}" data-flags="${fd.cond[1].flags}">${fd.fields.map(renderField).join('')}</div>`;
+  const ph = fd.ph ? ` placeholder="${esc(L(fd.ph))}"` : '';
+  switch (fd.t) {
+    case 'note': return `<div class="note-box">${esc(L(fd))}</div>`;
+    case 'text': case 'email': case 'tel': case 'date':
+      return `<div class="field">${label(fd)}<input type="${fd.t}" name="${fd.n}"${ph}${fd.ac ? ` autocomplete="${fd.ac}"` : ''} />${help(fd)}</div>`;
+    case 'textarea': return `<div class="field">${label(fd)}<textarea name="${fd.n}"${ph}></textarea>${help(fd)}</div>`;
+    case 'select': return `<div class="field">${label(fd)}<select name="${fd.n}">${fd.o.map((x) => `<option value="${esc(x.v)}">${esc(optLabel(x))}</option>`).join('')}</select></div>`;
+    case 'radio': case 'tags': {
+      const cls = fd.t === 'radio' ? 'radio-group' : 'tags', pill = fd.t === 'radio' ? 'radio-pill' : 'tag';
+      return `<div class="field">${label(fd)}<div class="${cls}" data-name="${fd.n}" data-type="${fd.t}"${fd.max ? ` data-max="${fd.max}"` : ''}>${fd.o.map((x) => `<span class="${pill}" data-value="${esc(x.v)}">${esc(optLabel(x))}</span>`).join('')}</div>${fd.other ? `<input type="text" name="${fd.n}_other" placeholder="${esc(u('other'))}" style="margin-top:8px" />` : ''}${help(fd)}</div>`;
+    }
+    case 'checks': return `<div class="field">${label(fd)}<div class="check-list">${fd.o.map((x) => `<label class="check"><input type="checkbox" data-group="${fd.n}" value="${esc(x.v)}" /> <span>${esc(optLabel(x))}</span></label>`).join('')}</div></div>`;
+    case 'check1': return `<div class="field"><label class="check"><input type="checkbox" name="${fd.n}" /> <span>${esc(L(fd))}</span></label></div>`;
+    case 'upload': return `<div class="field">${label(fd)}<label class="file-upload-area" data-drop="${fd.n}"><input type="file" hidden multiple data-upload="${fd.n}" data-kind="${fd.kind}" data-max="${fd.max || 5}" accept="image/*,.svg,.ai,.eps,.pdf,.psd,.heic" /><div class="file-upload-icon">⬆️</div><div class="file-upload-text">${u('upload')}</div><div class="file-upload-sub">${u('upload_sub')}</div></label><div class="thumbs" data-thumbs="${fd.n}"></div>${help(fd)}</div>`;
+    case 'contacts': return `<div class="field">${label(fd)}<label class="file-upload-area" data-drop="contacts"><input type="file" hidden data-contacts accept=".csv,.xlsx,.xls,.vcf,.txt,.numbers" /><div class="file-upload-icon">📇</div><div class="file-upload-text">${u('upload')}</div><div class="file-upload-sub">${u('upload_sub')}</div></label><div class="thumbs" data-thumbs="contacts"></div>${help(fd)}</div>`;
+    case 'profiles': return `<div class="field">${label(fd)}${fd.list.map((p) => `<div class="profile-row" data-profile="${esc(p)}"><div class="p-name">${esc(p)}</div><div><div class="radio-group" data-pgroup>${fd.o.map((x) => `<span class="radio-pill" data-value="${esc(x.v)}">${esc(optLabel(x))}</span>`).join('')}</div><input type="text" data-plink placeholder="${lang === 'es' ? 'Link a tu perfil' : 'Link to your profile'}" style="display:none" /></div></div>`).join('')}</div>`;
+  }
+  return '';
+}
+function navHtml(i) {
+  const back = i > 0 ? `<button type="button" class="btn-back" data-go="${i - 1}">${u('back')}</button>` : '';
+  if (i === N - 1) return `<div class="err" id="err"></div><div class="nav">${back}<button type="button" class="btn-next" id="send">${u('send')} <span class="arrow">→</span></button></div>`;
+  return `<div class="nav">${back}<button type="button" class="btn-next" data-go="${i + 1}">${i === N - 2 ? u('review') : u('next')} <span class="arrow">→</span></button><span class="saved" data-saved></span></div>`;
+}
+let current = 0;
+function render() {
+  const keep = collect(true);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = u(el.dataset.i18n); });
+  document.querySelectorAll('.lang-switch button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
+  document.title = (lang === 'es' ? 'Start-Up Package · Marketingverse × Avanti Way' : 'Start-Up Package · Marketingverse × Avanti Way');
+  const names = [...STEPS.map((s) => L(s)), lang === 'es' ? 'Revisión' : 'Review'];
+  document.getElementById('progress').innerHTML = names.map((nm, i) => `<li data-step="${i}"><span class="step-dot">${i + 1}</span> ${esc(nm)}</li>`).join('');
+  let h = STEPS.map((s, i) => `<section class="section" data-step="${i}"><div class="section-eyebrow">${u('step')} ${i + 1} ${u('of')} ${N}</div><div class="section-title">${esc(L(s))}</div><div class="section-desc">${esc(L(s.d))}</div>${s.deliv ? `<div class="deliv">${s.deliv.map((d) => `<span>✓ ${esc(d)}</span>`).join('')}</div>` : ''}${s.fields.map(renderField).join('')}${navHtml(i)}</section>`).join('');
+  h += `<section class="section" data-step="${N - 1}"><div class="section-eyebrow">${u('step')} ${N} ${u('of')} ${N}</div><div class="section-title">${lang === 'es' ? 'Revisión' : 'Review'}</div><div class="section-desc">${lang === 'es' ? 'Revisa tus respuestas y envía. Puedes volver a cualquier paso para editar.' : 'Check your answers, then send. You can go back to any step to edit.'}</div><div class="review-grid" id="review"></div>${navHtml(N - 1)}</section>`;
+  document.getElementById('steps').innerHTML = h;
+  wire();
+  apply(keep);
+  go(current, true);
+}
+
+// ── collect / restore ──
+function collect(raw) {
+  const f = document.getElementById('f');
+  const a = {};
+  f.querySelectorAll('input[type=text][name], input[type=email][name], input[type=tel][name], input[type=date][name], textarea[name], select[name]').forEach((el) => {
+    if (el.name !== 'website_hp' && !el.name.endsWith('_other')) a[el.name] = el.value.trim();
+  });
+  f.querySelectorAll('[data-type]').forEach((g) => {
+    const sel = [...g.querySelectorAll('.selected')].map((p) => p.dataset.value);
+    const other = f.querySelector(`[name="${g.dataset.name}_other"]`)?.value.trim();
+    if (raw) { a[g.dataset.name] = sel; if (other !== undefined) a[`${g.dataset.name}_other`] = other; return; }
+    if (other) sel.push(other);
+    a[g.dataset.name] = g.dataset.type === 'radio' ? sel.join(', ') : sel;
+  });
+  const groups = {};
+  f.querySelectorAll('[data-group]').forEach((c) => { (groups[c.dataset.group] ||= []); if (c.checked) groups[c.dataset.group].push(c.value); });
+  Object.assign(a, groups);
+  f.querySelectorAll('input[type=checkbox][name]').forEach((c) => { a[c.name] = c.checked; });
+  const profiles = [...f.querySelectorAll('[data-profile]')].map((r) => ({ name: r.dataset.profile, status: r.querySelector('.selected')?.dataset.value || '', link: r.querySelector('[data-plink]').value.trim() }));
+  return { answers: a, profiles };
+}
+function apply(d) {
+  if (!d) return;
+  const f = document.getElementById('f'), a = d.answers || {};
+  for (const [k, v] of Object.entries(a)) {
+    const el = f.querySelector(`[name="${k}"]`);
+    if (el && el.type === 'checkbox') el.checked = !!v;
+    else if (el && typeof v === 'string') el.value = v;
+  }
+  f.querySelectorAll('[data-type]').forEach((g) => { const s = new Set(a[g.dataset.name] || []); g.querySelectorAll('[data-value]').forEach((p) => p.classList.toggle('selected', s.has(p.dataset.value))); });
+  f.querySelectorAll('[data-group]').forEach((c) => { c.checked = (a[c.dataset.group] || []).includes(c.value); });
+  (d.profiles || []).forEach((p) => {
+    const r = f.querySelector(`[data-profile="${CSS.escape(p.name)}"]`); if (!r) return;
+    r.querySelectorAll('.radio-pill').forEach((x) => x.classList.toggle('selected', x.dataset.value === p.status));
+    r.querySelector('[data-plink]').value = p.link || '';
+  });
+  for (const n of Object.keys(state.files)) drawThumbs(n);
+  drawContacts();
+  refresh();
+}
+function refresh() {
+  const f = document.getElementById('f');
+  const a = collect().answers;
+  f.querySelectorAll('.cond').forEach((c) => { c.classList.toggle('show', new RegExp(c.dataset.re, c.dataset.flags).test(a[c.dataset.cond] || '')); });
+  f.querySelectorAll('[data-profile]').forEach((r) => { r.querySelector('[data-plink]').style.display = r.querySelector('.selected')?.dataset.value === 'I have one' ? 'block' : 'none'; });
+}
+let savedT;
+function save() {
+  refresh();
+  try {
+    const d = collect(true);
+    d.files = state.files; d.folder = state.folder;
+    localStorage.setItem(STORE, JSON.stringify(d));
+    document.querySelectorAll('[data-saved]').forEach((s) => { s.textContent = u('saved'); });
+    clearTimeout(savedT); savedT = setTimeout(() => document.querySelectorAll('[data-saved]').forEach((s) => { s.textContent = ''; }), 1500);
+  } catch (e) {}
+}
+
+// ── uploads ──
+function drawThumbs(n) {
+  const box = document.querySelector(`[data-thumbs="${n}"]`); if (!box) return;
+  box.innerHTML = (state.files[n] || []).map((x, i) => `<div class="thumb${x.busy ? ' busy' : ''}">${x.preview ? `<img src="${esc(x.preview)}" alt="" />` : esc(x.name)}${x.busy ? `<span class="pct">${x.pct || 0}%</span>` : `<button type="button" class="x" data-rm="${n}" data-i="${i}">×</button>`}</div>`).join('');
+  box.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); state.files[n].splice(Number(b.dataset.i), 1); drawThumbs(n); save(); }));
+  box.closest('.field').querySelector('.file-upload-area').classList.toggle('has-file', (state.files[n] || []).length > 0);
+}
+async function uploadFiles(n, kind, max, list) {
+  state.files[n] ||= [];
+  for (const file of [...list].slice(0, Math.max(0, max - state.files[n].length))) {
+    const item = { kind, name: file.name, busy: true, pct: 0, preview: /^image\/(jpe?g|png|webp|gif)/.test(file.type) ? URL.createObjectURL(file) : '' };
+    state.files[n].push(item); drawThumbs(n); state.uploading++;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: KEY, action: 'sign', filename: file.name, folder: state.folder }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || u('err'));
+      state.folder = j.folder;
+      await new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open('PUT', j.uploadUrl);
+        x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+        x.upload.onprogress = (e) => { if (e.lengthComputable) { item.pct = Math.round((e.loaded / e.total) * 100); drawThumbs(n); } };
+        x.onload = () => (x.status < 300 ? res() : rej(new Error(u('err'))));
+        x.onerror = () => rej(new Error(u('err')));
+        x.send(file);
+      });
+      item.path = j.path; item.busy = false; item.preview = '';   // blob previews don't survive a reload
+    } catch (e) {
+      state.files[n].splice(state.files[n].indexOf(item), 1); alert(e.message);
+    }
+    state.uploading--; drawThumbs(n); save();
+  }
+}
+function drawContacts() {
+  const box = document.querySelector('[data-thumbs="contacts"]'); if (!box) return;
+  box.innerHTML = state.contacts ? `<div class="thumb" style="width:auto;padding:4px 30px 4px 10px">${esc(state.contacts.name)}<button type="button" class="x" data-rmc>×</button></div>` : '';
+  box.querySelector('[data-rmc]')?.addEventListener('click', (e) => { e.preventDefault(); state.contacts = null; drawContacts(); });
+  box.closest('.field').querySelector('.file-upload-area').classList.toggle('has-file', !!state.contacts);
+}
+function readContacts(file) {
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { alert(u('too_big')); return; }
+  const rd = new FileReader();
+  rd.onload = () => { state.contacts = { name: file.name, b64: String(rd.result).split(',')[1] || '' }; drawContacts(); };
+  rd.readAsDataURL(file);
+}
+
+// ── wiring ──
+function wire() {
+  const f = document.getElementById('f');
+  f.querySelectorAll('[data-type], [data-pgroup]').forEach((g) => g.querySelectorAll('[data-value]').forEach((p) => p.addEventListener('click', () => {
+    if (g.dataset.type === 'tags') {
+      if (!p.classList.contains('selected') && g.dataset.max && g.querySelectorAll('.selected').length >= Number(g.dataset.max)) return;
+      p.classList.toggle('selected');
+    } else {
+      const on = p.classList.contains('selected');
+      g.querySelectorAll('[data-value]').forEach((x) => x.classList.remove('selected'));
+      if (!on) p.classList.add('selected');
+    }
+    save();
+  })));
+  f.querySelectorAll('[data-upload]').forEach((inp) => inp.addEventListener('change', () => { uploadFiles(inp.dataset.upload, inp.dataset.kind, Number(inp.dataset.max), inp.files); inp.value = ''; }));
+  f.querySelector('[data-contacts]')?.addEventListener('change', (e) => { readContacts(e.target.files[0]); e.target.value = ''; });
+  f.querySelectorAll('[data-drop]').forEach((area) => {
+    area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('has-file'); });
+    area.addEventListener('dragleave', () => area.classList.remove('has-file'));
+    area.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (area.dataset.drop === 'contacts') return readContacts(e.dataTransfer.files[0]);
+      const inp = area.querySelector('[data-upload]');
+      uploadFiles(inp.dataset.upload, inp.dataset.kind, Number(inp.dataset.max), e.dataTransfer.files);
+    });
+  });
+  f.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+  document.querySelectorAll('.progress-list li').forEach((l) => { l.style.cursor = 'pointer'; l.addEventListener('click', () => go(Number(l.dataset.step))); });
+  document.getElementById('send').addEventListener('click', send);
+}
+document.getElementById('f').addEventListener('input', save);
+document.querySelectorAll('.lang-switch button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem('mv_startup_lang', lang); } catch (e) {}
+  render();
+}));
+
+// ── review / navigation / send ──
+const row = (k, v) => `<div class="review-row"><div class="review-key">${esc(k)}</div><div class="review-val">${esc(v || '—')}</div></div>`;
+function flat(fields) { return fields.flatMap((fd) => fd.row || fd.row3 || (fd.cond ? flat(fd.fields) : [fd])); }
+function renderReview() {
+  const { answers: a, profiles } = collect();
+  let h = '';
+  for (const s of STEPS) {
+    const start = h;
+    for (const fd of flat(s.fields)) {
+      if (fd.t === 'note') continue;
+      if (fd.t === 'profiles') { profiles.forEach((p) => { if (p.status) h += row(p.name, [p.status, p.link].filter(Boolean).join(' · ')); }); continue; }
+      if (fd.t === 'upload') { const n = (state.files[fd.n] || []).length; if (n) h += row(L(fd), `${n} ✓`); continue; }
+      if (fd.t === 'contacts') { if (state.contacts) h += row(L(fd), state.contacts.name); continue; }
+      const v = a[fd.n];
+      const shown = Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '') : v;
+      if (shown) h += row(L(fd), shown);
+    }
+    if (h !== start) h = start + `<div class="review-group">${esc(L(s))}</div>` + h.slice(start.length);
+  }
+  document.getElementById('review').innerHTML = h;
+}
+function go(n, quiet) {
+  const a = collect().answers;
+  if (n >= 1 && (!a.full_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email))) { if (!quiet) alert(u('need_name')); n = 0; }
+  current = n;
+  document.querySelectorAll('.section').forEach((s) => s.classList.toggle('active', s.dataset.step == n));
+  document.querySelectorAll('.progress-list li').forEach((l) => { l.classList.toggle('active', l.dataset.step == n); l.classList.toggle('done', l.dataset.step < n); });
+  if (n == N - 1) renderReview();
+  if (!quiet) window.scrollTo(0, 0);
+}
+async function send(e) {
+  const b = e.currentTarget, err = document.getElementById('err');
+  err.style.display = 'none';
+  if (!KEY) { err.textContent = u('bad_link'); err.style.display = 'block'; return; }
+  if (state.uploading) { err.textContent = u('wait_up'); err.style.display = 'block'; return; }
+  b.disabled = true;
+  try {
+    const d = collect();
+    const files = Object.values(state.files).flat().filter((x) => x.path).map((x) => ({ kind: x.kind, path: x.path, name: x.name }));
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: KEY, website: document.querySelector('[name=website_hp]').value, lang, answers: d.answers, profiles: d.profiles, files, contacts: state.contacts }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || u('err'));
+    try { localStorage.removeItem(STORE); } catch (x) {}
+    document.getElementById('f').style.display = 'none'; document.getElementById('done').style.display = 'block';
+    document.querySelectorAll('.progress-list li').forEach((l) => { l.classList.remove('active'); l.classList.add('done'); });
+    window.scrollTo(0, 0);
+  } catch (x) { err.textContent = x.message; err.style.display = 'block'; b.disabled = false; }
+}
+
+// ── start: saved draft, then prefill from the purchase link (?email=&name=) ──
+let draft = null;
+try { draft = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+if (draft) { state.files = draft.files || {}; state.folder = draft.folder || null; for (const n in state.files) state.files[n] = state.files[n].filter((x) => x.path); }
+render();
+apply(draft);
+const f0 = document.getElementById('f');
+if (!f0.full_name.value && Q.get('name')) f0.full_name.value = Q.get('name');
+if (!f0.email.value && Q.get('email')) f0.email.value = Q.get('email');
+if (!f0.mobile.value && Q.get('phone')) f0.mobile.value = Q.get('phone');
+if (!KEY) { const n = document.createElement('div'); n.className = 'note-box'; n.textContent = u('bad_link'); document.querySelector('.main').prepend(n); }
+</script>
+</body>
+</html>

@@ -20,6 +20,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const AGENCY_ID = "a20503b5-ea8a-4f8e-aa03-8e3030ab22bb";
 const GHL_API_BASE = "https://services.leadconnectorhq.com";
 const GHL_CLIENT_TAG = "mverse - client";
+// Zoho plan codes that are one-time intake packages, not monthly clients → GHL tag that starts the intake workflow.
+const INTAKE_PLANS: Record<string, string> = { StartUpPackageAvanti: "start up package" };
 const SLACK_API = "https://slack.com/api";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -27,6 +29,8 @@ interface ExtractedClient {
   clientName: string | null;
   clientEmail: string | null;
   plan: string | null;
+  planCode: string | null;
+  clientPhone: string | null;
 }
 
 interface SlackChannelResult {
@@ -142,7 +146,17 @@ function extractClientData(body: Record<string, any>): ExtractedClient {
     body.plan_code?.trim() ||
     null;
 
-  return { clientName, clientEmail, plan };
+  const planCode: string | null =
+    planObj?.plan_code?.trim() || sub?.plan_code?.trim() || body.plan_code?.trim() || null;
+
+  const clientPhone: string | null =
+    (customer?.mobile as string | undefined)?.trim() ||
+    (customer?.phone as string | undefined)?.trim() ||
+    (sub?.mobile_phone as string | undefined)?.trim() ||
+    (sub?.phone as string | undefined)?.trim() ||
+    null;
+
+  return { clientName, clientEmail, plan, planCode, clientPhone };
 }
 
 // ─── Step 1 + 2: Slack — ensure channel + join ────────────────────────────────
@@ -450,6 +464,8 @@ async function syncGHLContact(params: {
   clientEmail: string;
   plan: string | null;
   opportunityValue: string | null;
+  tags?: string[];
+  clientPhone?: string | null;
 }): Promise<GHLResult> {
   const apiKey = requireEnv("GHL_API_KEY");
   const locationId = requireEnv("GHL_LOCATION_ID");
@@ -461,8 +477,8 @@ async function syncGHLContact(params: {
   };
 
   // Build tags: always "mverse - client" + plan name if available
-  const tags = [GHL_CLIENT_TAG];
-  if (params.plan) tags.push(params.plan);
+  const tags = params.tags ?? [GHL_CLIENT_TAG];
+  if (!params.tags && params.plan) tags.push(params.plan);
 
   // Build custom fields
   const customFields = params.opportunityValue
@@ -472,7 +488,7 @@ async function syncGHLContact(params: {
   // ── Search for existing contact by email, fallback to phone ──
   // GHL v2 API uses `query` for text search — `email` as a direct param is rejected (422).
   let contactId: string | null = null;
-  for (const value of [params.clientEmail, (params as any).clientPhone as string | undefined]) {
+  for (const value of [params.clientEmail, params.clientPhone ?? undefined]) {
     if (!value) continue;
     const searchUrl =
       `${GHL_API_BASE}/contacts/?` +
@@ -503,6 +519,7 @@ async function syncGHLContact(params: {
     // Update name + custom fields via PUT
     const { firstName, lastName } = parseName(params.clientName);
     const updateBody: Record<string, unknown> = { firstName, lastName };
+    if (params.tags && params.clientPhone) updateBody.phone = params.clientPhone;
     if (customFields.length > 0) updateBody.customFields = customFields;
     await fetch(`${GHL_API_BASE}/contacts/${contactId}`, {
       method: "PUT",
@@ -525,6 +542,7 @@ async function syncGHLContact(params: {
     tags,
     source: "Zoho Billing",
   };
+  if (params.clientPhone) createBody.phone = params.clientPhone;
   if (customFields.length > 0) createBody.customFields = customFields;
 
   const createResp = await fetch(`${GHL_API_BASE}/contacts/`, {
@@ -582,7 +600,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   );
 
   // ── Extract client data ──
-  const { clientName, clientEmail, plan } = extractClientData(body);
+  const { clientName, clientEmail, plan, planCode, clientPhone } = extractClientData(body);
   const opportunityValue: string | null =
     body.subscription?.line_items?.[0]?.item_total?.toString() ??
     body.data?.subscription?.line_items?.[0]?.item_total?.toString() ??
@@ -607,6 +625,38 @@ Deno.serve(async (req: Request): Promise<Response> => {
   console.log(
     `[${requestId}] Extracted — name: "${clientName}", email: "${clientEmail}", plan: "${plan}"`
   );
+
+  // ── One-time intake packages (owner 2026-12-16): NOT a monthly client ──
+  // The Avanti Way Start-Up Package ($390 one-time) must not create a calendar client, a Slack channel or the
+  // "mverse - client" GHL tag (which starts the monthly-client workflows). It only tags the GHL contact; a GHL workflow
+  // on that tag emails/texts the intake form (onboarding.the-marketingverse.com/start-up). One line to the team.
+  const intakeTag = planCode ? INTAKE_PLANS[planCode] : undefined;
+  if (intakeTag) {
+    const res: Record<string, unknown> = { ok: true, requestId, clientName, clientEmail, plan, planCode, intake: true };
+    try {
+      const g = await syncGHLContact({ clientName, clientEmail, plan, opportunityValue, tags: [intakeTag], clientPhone });
+      res.ghlAction = g.action; res.ghlContactId = g.contactId;
+    } catch (err) {
+      res.ghlError = err instanceof Error ? err.message : String(err);
+      res.ok = false;
+      console.error(`[${requestId}] GHL error (intake): ${res.ghlError}`);
+    }
+    const ch = Deno.env.get("SLACK_FULFILLMENT_CHANNEL_ID") || "";
+    if (ch) {
+      try {
+        const text = `*🧰 ${plan || planCode} purchased: ${clientName}*\n• Email: ${clientEmail}${clientPhone ? `\n• Phone: ${clientPhone}` : ""}${opportunityValue ? `\n• Value: $${opportunityValue}` : ""}\n• GHL: ${res.ghlContactId ? `tagged "${intakeTag}", the intake form goes out from GHL` : "⚠️ couldn't tag the contact, send the form by hand"}\n• Not set up as a monthly client (no calendar client, no Slack channel). Answers will arrive here when they fill out the form.`;
+        await fetch(`${SLACK_API}/chat.postMessage`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${requireEnv("SLACK_BOT_TOKEN")}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ channel: ch, text, mrkdwn: true }),
+        });
+      } catch (err) {
+        console.error(`[${requestId}] Slack notify error (intake):`, err);
+      }
+    }
+    console.log(`[${requestId}] Intake package done:`, JSON.stringify(res));
+    return new Response(JSON.stringify(res), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
 
   // ── Accumulate result; continue even if individual steps fail ──
   const result: Record<string, unknown> = {
