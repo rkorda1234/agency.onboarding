@@ -561,7 +561,7 @@ const STEPS = [
         { n: 'headshot_files', t: 'upload', kind: 'headshot', en: 'Upload your headshot', es: 'Sube tu foto', help: { en: 'The original photo, not a screenshot. Up to 3.', es: 'La foto original, no una captura de pantalla. Hasta 3.' }, max: 3 },
       ] },
       { cond: ['headshot_status', /session/], fields: [
-        { t: 'note', en: '📸 We’ll text you to pick a day and time. Nothing else needed here.', es: '📸 Te escribimos por texto para elegir día y hora. No necesitas hacer nada más aquí.' },
+        { t: 'note', en: '📸 Book your photo session here:', es: '📸 Reserva tu sesión de fotos aquí:', link: 'https://home.the-marketingverse.com/realtors', linkText: { en: 'Book a photo session', es: 'Reservar sesión de fotos' } },
       ] },
       { n: 'logo_status', t: 'radio', en: 'Your logo', es: 'Tu logo',
         o: [o('I have one, uploading it','Tengo uno, lo subo'), o('No logo: use my name with the Avanti Way logo','Sin logo: usen mi nombre con el logo de Avanti Way')] },
@@ -595,7 +595,6 @@ const STEPS = [
           { n: 'open_house', t: 'text', en: 'Open house date & time', es: 'Fecha y hora del open house', opt: true },
         ] },
       ] },
-      { n: 'deadline', t: 'text', en: 'Need anything by a specific date?', es: '¿Necesitas algo para una fecha específica?', opt: true, ph: { en: 'e.g. cards before Jan 10', es: 'ej. tarjetas antes del 10 de enero' } },
       { n: 'extras', t: 'textarea', en: 'Anything else for your card, flyer or posts?', es: '¿Algo más para tu tarjeta, flyer o posts?', opt: true, ph: { en: 'A tagline, a client testimonial, a style or colors you like… or leave it to us.', es: 'Una frase, un testimonio de cliente, un estilo o colores que te gusten… o déjanoslo a nosotros.' } },
     ] },
 
@@ -605,11 +604,9 @@ const STEPS = [
       { t: 'profiles', en: 'Tap what you have', es: 'Toca lo que tienes',
         list: ['Zillow', 'Realtor.com', 'Homes.com', 'Google Business Profile', 'LinkedIn', 'Facebook page', 'Instagram'],
         o: [o('I have one','Tengo uno'), o('Please create it','Por favor créenlo'), o('Skip','Omitir')] },
-      { n: 'profile_access', t: 'radio', en: 'How should we get it done?', es: '¿Cómo lo hacemos?',
-        help: { en: '🔒 No passwords in this form. For Facebook and Instagram we just send a request you approve with one tap.', es: '🔒 Sin contraseñas en este formulario. Para Facebook e Instagram te enviamos una solicitud que apruebas con un toque.' },
-        o: [o('Text me simple steps, I’ll tap approve or paste','Envíenme pasos simples por texto, yo apruebo o pego'), o('I’ll share my logins through a secure one-time link','Compartiré mis accesos por un link seguro de un solo uso'), o('Call me and walk me through it','Llámenme y me guían')] },
+      { t: 'note', en: '💻 We’ll book a short Zoom with you to update these together. You log in to each site yourself on your screen. Never send us your passwords.', es: '💻 Agendamos un Zoom corto contigo para actualizarlos juntos. Tú inicias sesión en cada sitio en tu pantalla. Nunca nos envíes tus contraseñas.' },
       { n: 'contacts_file', t: 'contacts', en: 'Upload your contacts for Avex', es: 'Sube tus contactos para Avex', opt: true, help: { en: 'iPhone: iCloud.com → Contacts → select all → Export vCard. Google: contacts.google.com → Export. CSV, Excel or vCard, up to 3 MB.', es: 'iPhone: iCloud.com → Contactos → seleccionar todo → Exportar vCard. Google: contacts.google.com → Exportar. CSV, Excel o vCard, hasta 3 MB.' } },
-      { n: 'contacts_later', t: 'check1', en: 'I’ll send my contacts later / help me export them', es: 'Enviaré mis contactos después / ayúdenme a exportarlos' },
+      { n: 'contacts_later', t: 'check1', en: 'I’ll send my contacts later', es: 'Enviaré mis contactos después' },
       { n: 'contacts_consent', t: 'check1', en: 'These are people I know and who expect to hear from me.', es: 'Son personas que conozco y que esperan saber de mí.' },
     ] },
 ];
@@ -633,7 +630,7 @@ function renderField(fd) {
   if (fd.cond) return `<div class="cond" data-cond="${fd.cond[0]}" data-re="${esc(fd.cond[1].source)}" data-flags="${fd.cond[1].flags}">${fd.fields.map(renderField).join('')}</div>`;
   const ph = fd.ph ? ` placeholder="${esc(L(fd.ph))}"` : '';
   switch (fd.t) {
-    case 'note': return `<div class="note-box">${esc(L(fd))}</div>`;
+    case 'note': return `<div class="note-box">${esc(L(fd))}${fd.link ? ` <a href="${fd.link}" target="_blank" rel="noopener" style="color:var(--orange);font-weight:600">${esc(L(fd.linkText))} →</a>` : ''}</div>`;
     case 'text': case 'email': case 'tel': case 'date':
       return `<div class="field">${label(fd)}<input type="${fd.t}" name="${fd.n}"${ph}${fd.ac ? ` autocomplete="${fd.ac}"` : ''} />${help(fd)}</div>`;
     case 'textarea': return `<div class="field">${label(fd)}<textarea name="${fd.n}"${ph}></textarea>${help(fd)}</div>`;
