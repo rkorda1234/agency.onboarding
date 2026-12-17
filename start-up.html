@@ -429,6 +429,10 @@
   .lang-switch { display: inline-flex; align-self: flex-start; width: max-content; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 100px; margin-bottom: 1.75rem; }
   .lang-switch button { background: transparent; border: 0; color: var(--muted); font-family: var(--sans); font-size: 0.78rem; padding: 6px 14px; border-radius: 100px; cursor: pointer; }
   .lang-switch button.on { background: var(--orange); color: #fff; font-weight: 600; }
+  .rec-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .rec-btn { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 999px; border: 1.5px solid var(--orange); background: var(--orange-dim); color: var(--white); cursor: pointer; }
+  .rec-btn.on { background: #e5484d; border-color: #e5484d; color: #fff; }
+  .rec-time { font-variant-numeric: tabular-nums; color: #e5484d; font-weight: 600; }
 </style>
 <style>
   .q-num { color: var(--orange); font-family: var(--tight); font-weight: 600; margin-right: 6px; }
@@ -500,17 +504,17 @@
 const API = 'https://calendar.the-marketingverse.com/api/onboard/start-up';
 const Q = new URLSearchParams(location.search);
 const KEY = Q.get('k') || '';
-const STORE = 'mv_startup_form';
+const STORE = 'mv_startup_form_v2';
 
 const UI = {
-  en: { headline: 'Let’s launch your brand.', sub: 'Everything we need to build your business card, flyer, posts, bios and profiles, in one go. About 15 minutes. Your answers save as you type, so you can stop and come back.',
+  en: { headline: 'Let’s launch your brand.', sub: 'Everything we need to build your business card, flyer, posts, bios and profiles, in one go. About 8 minutes. Your answers save as you type, so you can stop and come back.',
     next: 'Next', back: 'Back', review: 'Review', send: 'Send', step: 'Step', of: 'of', optional: 'optional', saved: 'Saved',
     upload: 'Click to upload', upload_sub: 'or drag files here', uploading: 'Uploading…', other: 'Other',
     done_t: 'You’re all set!', done_s: 'We have everything we need. Your Start-Up Package will be ready in 7–10 business days, and we’ll reach out if anything is missing or to set up your photo appointment.',
     need_name: 'Please add your full name and a valid email.', wait_up: 'Please wait until your files finish uploading.', err: 'Something went wrong. Please try again.',
     bad_link: 'This link is missing its access code. Please open the link from your purchase email, or contact hello@the-marketingverse.com.',
     max3: 'Pick up to 3.', too_big: 'That file is too big. Contacts files can be up to 3 MB. Send a bigger one to hello@the-marketingverse.com.' },
-  es: { headline: 'Lancemos tu marca.', sub: 'Todo lo que necesitamos para tu tarjeta, flyer, posts, biografías y perfiles, de una sola vez. Unos 15 minutos. Tus respuestas se guardan mientras escribes, puedes parar y volver.',
+  es: { headline: 'Lancemos tu marca.', sub: 'Todo lo que necesitamos para tu tarjeta, flyer, posts, biografías y perfiles, de una sola vez. Unos 8 minutos. Tus respuestas se guardan mientras escribes, puedes parar y volver.',
     next: 'Siguiente', back: 'Atrás', review: 'Revisar', send: 'Enviar', step: 'Paso', of: 'de', optional: 'opcional', saved: 'Guardado',
     upload: 'Haz clic para subir', upload_sub: 'o arrastra los archivos aquí', uploading: 'Subiendo…', other: 'Otro',
     done_t: '¡Listo!', done_s: 'Tenemos todo lo que necesitamos. Tu Start-Up Package estará listo en 7–10 días hábiles, y te escribiremos si falta algo o para coordinar tu cita de fotos.',
@@ -525,11 +529,11 @@ const DAYS = [o('Mon','Lun'), o('Tue','Mar'), o('Wed','Mié'), o('Thu','Jue'), o
 
 const STEPS = [
   { id: 'about', en: 'About you', es: 'Sobre ti',
-    d: { en: 'The basics we print on your card and use on every profile. Please double-check spelling.', es: 'Lo básico que va en tu tarjeta y en todos tus perfiles. Revisa bien la ortografía.' },
+    d: { en: 'The basics for your card and profiles. Please double-check spelling.', es: 'Lo básico para tu tarjeta y perfiles. Revisa bien la ortografía.' },
     fields: [
       { row: [
-        { n: 'full_name', t: 'text', req: true, en: 'Full legal name', es: 'Nombre legal completo', ph: { en: 'As on your license', es: 'Como aparece en tu licencia' }, ac: 'name' },
-        { n: 'card_name', t: 'text', en: 'Name as it should appear on your card and profiles', es: 'Nombre como debe aparecer en tu tarjeta y perfiles', ph: { en: 'e.g. Ana Gómez, PA', es: 'ej. Ana Gómez, PA' }, opt: true },
+        { n: 'full_name', t: 'text', req: true, en: 'Full name', es: 'Nombre completo', ph: { en: 'As on your license', es: 'Como aparece en tu licencia' }, ac: 'name' },
+        { n: 'card_name', t: 'text', en: 'Name for your card, if different', es: 'Nombre para tu tarjeta, si es distinto', ph: { en: 'e.g. Ana Gómez, PA', es: 'ej. Ana Gómez, PA' }, opt: true },
       ] },
       { row: [
         { n: 'email', t: 'email', req: true, en: 'Email', es: 'Email', ph: { en: 'name@avantiway.com', es: 'nombre@avantiway.com' }, ac: 'email' },
@@ -537,156 +541,76 @@ const STEPS = [
       ] },
       { row: [
         { n: 'office', t: 'text', en: 'Your Avanti Way office', es: 'Tu oficina de Avanti Way', ph: { en: 'e.g. Doral, Weston, Boca', es: 'ej. Doral, Weston, Boca' } },
-        { n: 'office_phone', t: 'tel', en: 'Office phone', es: 'Teléfono de oficina', opt: true },
-      ] },
-      { n: 'title', t: 'radio', en: 'Your title', es: 'Tu título', other: true,
-        o: [o('Sales Associate','Asociado de ventas'), o('Broker Associate','Broker asociado'), o('REALTOR®'), o('Team Leader','Líder de equipo')] },
-      { row: [
         { n: 'license', t: 'text', en: 'Florida license #', es: 'N.º de licencia de Florida', ph: { en: 'SL1234567', es: 'SL1234567' } },
-        { n: 'nrds', t: 'text', en: 'NRDS ID', es: 'NRDS ID', opt: true, help: { en: 'Helps us verify your Realtor.com profile. It’s on your Realtor association card.', es: 'Nos ayuda a verificar tu perfil de Realtor.com. Está en tu tarjeta de la asociación.' } },
       ] },
       { n: 'languages', t: 'tags', en: 'Languages you work in', es: 'Idiomas en los que trabajas', other: true, o: [o('English','Inglés'), o('Spanish','Español'), o('Portuguese','Portugués'), o('French','Francés'), o('Haitian Creole','Criollo haitiano')] },
       { row: [
-        { n: 'designations', t: 'text', en: 'Designations / certifications', es: 'Designaciones / certificaciones', opt: true, ph: { en: 'e.g. ABR, SRS, CIPS', es: 'ej. ABR, SRS, CIPS' } },
-        { n: 'website', t: 'text', en: 'Your website', es: 'Tu sitio web', opt: true, ph: { en: 'If you have one', es: 'Si tienes uno' } },
-      ] },
-      { n: 'start_date', t: 'date', en: 'When did you join (or will you join) Avanti Way?', es: '¿Cuándo te uniste (o te unirás) a Avanti Way?', opt: true },
-    ] },
-
-  { id: 'photo', en: 'Headshot & logo', es: 'Foto y logo', deliv: ['Photo Appt. Coordination', 'Logo Broker Integration'],
-    d: { en: 'Your headshot goes on your card, flyer, posts and profiles. Your logo (if you have one) is combined with the Avanti Way logo so everything stays compliant.', es: 'Tu foto va en tu tarjeta, flyer, posts y perfiles. Tu logo (si tienes) se combina con el logo de Avanti Way para que todo cumpla las normas.' },
-    fields: [
-      { n: 'headshot_status', t: 'radio', en: 'Do you have a professional headshot?', es: '¿Tienes una foto profesional?',
-        o: [o('Yes, uploading it below','Sí, la subo abajo'), o('I have one, but I’d like a new photo session','Tengo una, pero quiero una nueva sesión'), o('No, I need a photo session','No, necesito una sesión de fotos')] },
-      { n: 'headshot_files', t: 'upload', kind: 'headshot', en: 'Upload your headshot(s)', es: 'Sube tu(s) foto(s)', opt: true, help: { en: 'The largest, original file you have (not a screenshot). Up to 5.', es: 'El archivo original más grande que tengas (no una captura de pantalla). Hasta 5.' }, max: 5 },
-      { cond: ['headshot_status', /session/], fields: [
-        { n: 'shoot_days', t: 'tags', en: 'Best days for your photo session', es: 'Mejores días para tu sesión de fotos', o: DAYS },
-        { n: 'shoot_times', t: 'tags', en: 'Best times', es: 'Mejores horarios', o: [o('Morning','Mañana'), o('Midday','Mediodía'), o('Afternoon','Tarde'), o('Evening','Noche')] },
-        { n: 'shoot_location', t: 'radio', en: 'Where would you like it?', es: '¿Dónde te gustaría?', other: true, o: [o('My Avanti Way office','Mi oficina de Avanti Way'), o('Outdoors','Al aire libre'), o('At a listing','En una propiedad'), o('Studio','Estudio')] },
-        { n: 'shoot_notes', t: 'textarea', en: 'Anything we should know for the shoot?', es: '¿Algo que debamos saber para la sesión?', opt: true, ph: { en: 'Outfit ideas, dates you’re away, the look you want…', es: 'Ideas de ropa, fechas en que no estás, el look que quieres…' } },
-      ] },
-      { n: 'logo_status', t: 'radio', en: 'Do you have a personal or team logo?', es: '¿Tienes un logo personal o de equipo?',
-        o: [o('Yes, uploading it below','Sí, lo subo abajo'), o('No logo: use my name with the Avanti Way logo','Sin logo: usen mi nombre con el logo de Avanti Way')] },
-      { cond: ['logo_status', /^Yes/], fields: [
-        { n: 'logo_files', t: 'upload', kind: 'logo', en: 'Upload your logo', es: 'Sube tu logo', help: { en: 'Best: AI, EPS, SVG or PDF. A PNG with a transparent background also works.', es: 'Ideal: AI, EPS, SVG o PDF. Un PNG con fondo transparente también sirve.' }, max: 4 },
-      ] },
-      { row: [
-        { n: 'team_name', t: 'text', en: 'Team or brand name', es: 'Nombre de tu equipo o marca', opt: true, ph: { en: 'e.g. The Gómez Group', es: 'ej. The Gómez Group' } },
-        { n: 'logo_notes', t: 'text', en: 'Logo notes', es: 'Notas del logo', opt: true, ph: { en: 'Colors you use, what to avoid', es: 'Colores que usas, qué evitar' } },
-      ] },
-    ] },
-
-  { id: 'card', en: 'Business card', es: 'Tarjeta de presentación', deliv: ['Business Card Template'],
-    d: { en: 'We follow the Avanti Way brand rules. Tell us what goes on your card and the feel you like.', es: 'Seguimos las normas de marca de Avanti Way. Dinos qué va en tu tarjeta y el estilo que te gusta.' },
-    fields: [
-      { n: 'card_show', t: 'checks', en: 'Show on the card', es: 'Mostrar en la tarjeta',
-        o: [o('Mobile number','Celular'), o('Office number','Teléfono de oficina'), o('Email'), o('Website','Sitio web'), o('License #','N.º de licencia'), o('Instagram handle','Usuario de Instagram'), o('Languages spoken','Idiomas'), o('Designations','Designaciones'), o('QR code','Código QR')] },
-      { n: 'qr_target', t: 'radio', en: 'If there’s a QR code, where should it go?', es: 'Si lleva código QR, ¿a dónde debe llevar?', other: true,
-        o: [o('Save my contact (vCard)','Guardar mi contacto (vCard)'), o('My website','Mi sitio web'), o('My Instagram','Mi Instagram'), o('My Avanti Way profile','Mi perfil de Avanti Way')] },
-      { n: 'qr_link', t: 'text', en: 'QR link', es: 'Link del QR', opt: true, ph: { en: 'Paste the link if you picked website or other', es: 'Pega el link si elegiste sitio web u otro' } },
-      { n: 'tagline', t: 'text', en: 'A short line under your name', es: 'Una frase corta debajo de tu nombre', opt: true, ph: { en: 'e.g. Your Doral home expert · Se habla español', es: 'ej. Tu experta en Doral · Se habla español' } },
-      { n: 'card_style', t: 'radio', en: 'The feel you like', es: 'El estilo que te gusta',
-        o: [o('Classic & clean','Clásico y limpio'), o('Modern & minimal','Moderno y minimalista'), o('Luxury','Lujo'), o('Bold','Llamativo')] },
-      { n: 'card_notes', t: 'textarea', en: 'Anything else about the card?', es: '¿Algo más sobre la tarjeta?', opt: true, ph: { en: 'A card you like, colors to avoid, vertical or horizontal…', es: 'Una tarjeta que te guste, colores a evitar, vertical u horizontal…' } },
-    ] },
-
-  { id: 'flyer', en: 'Digital flyer', es: 'Flyer digital', deliv: ['Digital Flyer Design'],
-    d: { en: 'One flyer, designed to share online. Pick what it should promote.', es: 'Un flyer, diseñado para compartir en línea. Elige qué debe promocionar.' },
-    fields: [
-      { n: 'flyer_type', t: 'radio', en: 'What should the flyer promote?', es: '¿Qué debe promocionar el flyer?', other: true,
-        o: [o('Introduce me (meet your agent)','Presentarme (conoce a tu agente)'), o('A listing','Una propiedad'), o('An open house','Un open house'), o('Buyer services','Servicios para compradores'), o('Seller services','Servicios para vendedores')] },
-      { cond: ['flyer_type', /listing|open house/i], fields: [
-        { n: 'listing_address', t: 'text', en: 'Property address', es: 'Dirección de la propiedad' },
-        { row3: [
-          { n: 'listing_price', t: 'text', en: 'Price', es: 'Precio' },
-          { n: 'listing_beds', t: 'text', en: 'Beds', es: 'Habitaciones' },
-          { n: 'listing_baths', t: 'text', en: 'Baths', es: 'Baños' },
-        ] },
-        { row: [
-          { n: 'listing_sqft', t: 'text', en: 'Sq ft', es: 'Pies cuadrados' },
-          { n: 'listing_mls', t: 'text', en: 'MLS #', es: 'N.º MLS', opt: true },
-        ] },
-        { n: 'listing_features', t: 'textarea', en: 'Top 3–5 highlights', es: 'Los 3–5 puntos más fuertes', ph: { en: 'Pool, new kitchen, A-rated schools…', es: 'Piscina, cocina nueva, escuelas A…' } },
-        { n: 'open_house', t: 'text', en: 'Open house date & time', es: 'Fecha y hora del open house', opt: true },
-        { n: 'listing_photos_link', t: 'text', en: 'Link to the listing photos', es: 'Link a las fotos de la propiedad', opt: true, ph: { en: 'MLS, Zillow, Google Drive or Dropbox link', es: 'Link de MLS, Zillow, Google Drive o Dropbox' } },
-        { n: 'listing_files', t: 'upload', kind: 'listing', en: 'Or upload up to 6 photos', es: 'O sube hasta 6 fotos', opt: true, max: 6 },
-      ] },
-      { n: 'flyer_cta', t: 'radio', en: 'What should people do?', es: '¿Qué deben hacer las personas?', other: true,
-        o: [o('Call or text me','Llamarme o escribirme'), o('Scan the QR code','Escanear el código QR'), o('Visit my website','Visitar mi sitio web'), o('DM me on Instagram','Escribirme por Instagram')] },
-      { n: 'flyer_language', t: 'radio', en: 'Language', es: 'Idioma', o: [o('English','Inglés'), o('Spanish','Español'), o('Both (two versions)','Ambos (dos versiones)')] },
-      { n: 'flyer_notes', t: 'textarea', en: 'Anything else for the flyer?', es: '¿Algo más para el flyer?', opt: true },
-    ] },
-
-  { id: 'social', en: '3 social posts', es: '3 posts para redes', deliv: ['3 Social Media Posts'],
-    d: { en: 'Three ready-to-post designs with captions. Pick the topics and tell us where you post.', es: 'Tres diseños listos para publicar, con su texto. Elige los temas y dinos dónde publicas.' },
-    fields: [
-      { n: 'post_topics', t: 'tags', max: 3, en: 'Pick 3 topics', es: 'Elige 3 temas',
-        o: [o('I joined Avanti Way','Me uní a Avanti Way'), o('Meet your agent','Conoce a tu agente'), o('Areas I serve','Zonas donde trabajo'), o('Why work with me','Por qué trabajar conmigo'), o('My specialty','Mi especialidad'), o('A current listing','Una propiedad actual'), o('Client testimonial','Testimonio de un cliente'), o('A market tip','Un consejo del mercado')] },
-      { n: 'post_language', t: 'radio', en: 'Language of the posts', es: 'Idioma de los posts', o: [o('English','Inglés'), o('Spanish','Español'), o('Bilingual','Bilingüe')] },
-      { row: [
         { n: 'ig', t: 'text', en: 'Instagram', es: 'Instagram', opt: true, ph: { en: '@yourhandle', es: '@tuusuario' } },
-        { n: 'fb', t: 'text', en: 'Facebook page', es: 'Página de Facebook', opt: true, ph: { en: 'Link', es: 'Link' } },
+        { n: 'website', t: 'text', en: 'Website', es: 'Sitio web', opt: true, ph: { en: 'If you have one', es: 'Si tienes uno' } },
       ] },
-      { row: [
-        { n: 'tiktok', t: 'text', en: 'TikTok', es: 'TikTok', opt: true, ph: { en: '@yourhandle', es: '@tuusuario' } },
-        { n: 'linkedin', t: 'text', en: 'LinkedIn', es: 'LinkedIn', opt: true, ph: { en: 'Link', es: 'Link' } },
-      ] },
-      { n: 'testimonial', t: 'textarea', en: 'A client testimonial we can use', es: 'Un testimonio de cliente que podamos usar', opt: true, ph: { en: 'Paste it with the client’s first name', es: 'Pégalo con el nombre del cliente' } },
-      { n: 'fun_fact', t: 'text', en: 'A fun fact about you for “meet your agent”', es: 'Un dato curioso sobre ti para “conoce a tu agente”', opt: true },
-      { n: 'social_notes', t: 'textarea', en: 'Anything else for the posts?', es: '¿Algo más para los posts?', opt: true, ph: { en: 'Accounts you like, a listing to feature…', es: 'Cuentas que te gustan, una propiedad para mostrar…' } },
+      { n: 'title', t: 'radio', en: 'Your title', es: 'Tu título', opt: true, other: true, help: { en: 'If you skip it, we use Sales Associate.', es: 'Si lo dejas en blanco, usamos Sales Associate.' },
+        o: [o('Sales Associate','Asociado de ventas'), o('Broker Associate','Broker asociado'), o('Team Leader','Líder de equipo')] },
     ] },
 
-  { id: 'bio', en: 'Your bio', es: 'Tu biografía', deliv: ['Professional Profile Bios'],
-    d: { en: 'We write your bio in three lengths (short, medium and long) for Zillow, Realtor.com, Instagram and your website. Real details make it sound like you.', es: 'Escribimos tu biografía en tres largos (corta, media y larga) para Zillow, Realtor.com, Instagram y tu web. Los detalles reales hacen que suene a ti.' },
+  { id: 'photo', en: 'Photo & logo', es: 'Foto y logo', deliv: ['Photo Appt. Coordination', 'Logo Broker Integration'],
+    d: { en: 'Your headshot goes on everything. Your logo (if you have one) is combined with the Avanti Way logo.', es: 'Tu foto va en todo. Tu logo (si tienes) se combina con el logo de Avanti Way.' },
+    fields: [
+      { n: 'headshot_status', t: 'radio', en: 'Your headshot', es: 'Tu foto profesional',
+        o: [o('I have one, uploading it','Tengo una, la subo'), o('I need a photo session','Necesito una sesión de fotos')] },
+      { cond: ['headshot_status', /^I have/], fields: [
+        { n: 'headshot_files', t: 'upload', kind: 'headshot', en: 'Upload your headshot', es: 'Sube tu foto', help: { en: 'The original photo, not a screenshot. Up to 3.', es: 'La foto original, no una captura de pantalla. Hasta 3.' }, max: 3 },
+      ] },
+      { cond: ['headshot_status', /session/], fields: [
+        { t: 'note', en: '📸 We’ll text you to pick a day and time. Nothing else needed here.', es: '📸 Te escribimos por texto para elegir día y hora. No necesitas hacer nada más aquí.' },
+      ] },
+      { n: 'logo_status', t: 'radio', en: 'Your logo', es: 'Tu logo',
+        o: [o('I have one, uploading it','Tengo uno, lo subo'), o('No logo: use my name with the Avanti Way logo','Sin logo: usen mi nombre con el logo de Avanti Way')] },
+      { cond: ['logo_status', /^I have/], fields: [
+        { n: 'logo_files', t: 'upload', kind: 'logo', en: 'Upload your logo', es: 'Sube tu logo', help: { en: 'Any file you have works. We’ll ask if we need a better one.', es: 'Sirve cualquier archivo que tengas. Te avisamos si necesitamos uno mejor.' }, max: 4 },
+      ] },
+      { n: 'team_name', t: 'text', en: 'Team or brand name, if you have one', es: 'Nombre de tu equipo o marca, si tienes', opt: true, ph: { en: 'e.g. The Gómez Group', es: 'ej. The Gómez Group' } },
+    ] },
+
+  { id: 'story', en: 'Your story', es: 'Tu historia', deliv: ['Professional Profile Bios', '3 Social Media Posts'],
+    d: { en: 'We write your bios and your 3 posts from this. Real details make it sound like you.', es: 'Con esto escribimos tus biografías y tus 3 posts. Los detalles reales hacen que suene a ti.' },
     fields: [
       { n: 'years', t: 'radio', en: 'Years in real estate', es: 'Años en bienes raíces', o: [o('Just getting started','Recién empiezo'), o('1–2'), o('3–5'), o('6–10'), o('10+')] },
-      { n: 'prev_career', t: 'text', en: 'What did you do before real estate?', es: '¿A qué te dedicabas antes de bienes raíces?', opt: true },
-      { n: 'why_re', t: 'textarea', en: 'Why real estate? What do you love about it?', es: '¿Por qué bienes raíces? ¿Qué te gusta de esto?' },
-      { n: 'specialties', t: 'tags', en: 'What you specialize in', es: 'En qué te especializas', other: true,
-        o: [o('First-time buyers','Compradores primerizos'), o('Luxury','Lujo'), o('Investors','Inversionistas'), o('Condos'), o('New construction','Preconstrucción / obra nueva'), o('Relocation','Reubicación'), o('Rentals','Alquileres'), o('Commercial','Comercial'), o('International buyers','Compradores internacionales')] },
       { n: 'areas', t: 'text', en: 'Cities and neighborhoods you serve', es: 'Ciudades y barrios donde trabajas', ph: { en: 'e.g. Doral, Kendall, Weston', es: 'ej. Doral, Kendall, Weston' } },
-      { n: 'hometown', t: 'text', en: 'Where are you from?', es: '¿De dónde eres?', opt: true },
-      { n: 'personal', t: 'textarea', en: 'Outside of work: family, hobbies, what you’re into', es: 'Fuera del trabajo: familia, pasatiempos, lo que te gusta', opt: true },
-      { n: 'achievements', t: 'textarea', en: 'Wins worth mentioning', es: 'Logros que valga la pena mencionar', opt: true, ph: { en: 'Sales volume, awards, homes sold, reviews', es: 'Volumen de ventas, premios, casas vendidas, reseñas' } },
-      { n: 'community', t: 'text', en: 'Community involvement', es: 'Participación en la comunidad', opt: true, ph: { en: 'Church, school, charities, associations', es: 'Iglesia, escuela, beneficencia, asociaciones' } },
-      { n: 'three_words', t: 'text', en: '3 words your clients would use to describe you', es: '3 palabras que tus clientes usarían para describirte' },
-      { n: 'bio_voice', t: 'radio', en: 'Written as', es: 'Escrita en', o: [o('First person (“I help…”)','Primera persona (“Ayudo a…”)'), o('Third person (“Ana helps…”)','Tercera persona (“Ana ayuda a…”)'), o('Both','Ambas')] },
-      { n: 'avoid', t: 'text', en: 'Anything we should NOT mention?', es: '¿Algo que NO debamos mencionar?', opt: true },
-      { n: 'current_bio', t: 'textarea', en: 'Paste your current bio, if you have one', es: 'Pega tu biografía actual, si tienes una', opt: true },
+      { n: 'specialties', t: 'tags', en: 'What you focus on', es: 'En qué te enfocas', other: true,
+        o: [o('First-time buyers','Compradores primerizos'), o('Luxury','Lujo'), o('Investors','Inversionistas'), o('Condos'), o('New construction','Obra nueva'), o('Rentals','Alquileres'), o('International buyers','Compradores internacionales')] },
+      { n: 'about_you', t: 'textarea', en: 'Tell us about you', es: 'Cuéntanos sobre ti', opt: true, ph: { en: 'Why real estate, what you did before, where you’re from, family, hobbies, wins. Short notes are fine.', es: 'Por qué bienes raíces, a qué te dedicabas antes, de dónde eres, familia, pasatiempos, logros. Notas cortas están bien.' } },
+      { n: 'voice_files', t: 'voice', en: 'Rather talk than type? Record a voice note instead', es: '¿Prefieres hablar que escribir? Graba una nota de voz', opt: true, help: { en: '1–3 minutes about you is perfect. You can also upload a voice memo.', es: '1–3 minutos sobre ti es perfecto. También puedes subir una nota de voz.' }, max: 3 },
+      { n: 'language', t: 'radio', en: 'Language for your bios, posts and flyer', es: 'Idioma de tus biografías, posts y flyer', o: [o('English','Inglés'), o('Spanish','Español'), o('Both','Ambos')] },
     ] },
 
-  { id: 'profiles', en: 'Online profiles', es: 'Perfiles en línea', deliv: ['Online RE Profiles'],
-    d: { en: 'We set up or refresh your profiles with your new photo, bio and Avanti Way details.', es: 'Creamos o actualizamos tus perfiles con tu foto nueva, tu biografía y los datos de Avanti Way.' },
+  { id: 'flyer', en: 'Flyer & extras', es: 'Flyer y extras', deliv: ['Digital Flyer Design', 'Business Card Template'],
+    d: { en: 'We design your card and flyer with the Avanti Way brand. Just tell us what the flyer is for.', es: 'Diseñamos tu tarjeta y flyer con la marca de Avanti Way. Solo dinos para qué es el flyer.' },
     fields: [
-      { t: 'note', en: '🔒 Please don’t type passwords into this form. We’ll set up access with you safely after you send it.', es: '🔒 No escribas contraseñas en este formulario. Coordinaremos el acceso contigo de forma segura después de enviarlo.' },
-      { t: 'profiles', en: 'For each platform, tell us what you have', es: 'Para cada plataforma, dinos qué tienes',
-        list: ['Zillow', 'Realtor.com', 'Homes.com', 'Google Business Profile', 'LinkedIn', 'Facebook page', 'Instagram (business)'],
-        o: [o('I have one','Tengo uno'), o('Please create it','Por favor créenlo'), o('Skip','Omitir')] },
-      { n: 'profile_access', t: 'radio', en: 'How should we update them?', es: '¿Cómo los actualizamos?',
-        o: [o('A quick screen-share call with you','Una llamada corta compartiendo pantalla'), o('I’ll add you as a manager where I can','Los agrego como administradores donde pueda'), o('Send me the texts and photos, I’ll update them myself','Envíenme los textos y fotos, yo los actualizo')] },
-      { n: 'profiles_notes', t: 'textarea', en: 'Anything else about your profiles?', es: '¿Algo más sobre tus perfiles?', opt: true, ph: { en: 'e.g. my Zillow still shows my old brokerage', es: 'ej. mi Zillow todavía muestra mi corredora anterior' } },
-    ] },
-
-  { id: 'crm', en: 'Avex CRM contacts', es: 'Contactos para Avex CRM', deliv: ['Avex CRM Contact Upload'],
-    d: { en: 'We upload your contacts into your Avex CRM so you can stay in touch with your sphere from day one.', es: 'Subimos tus contactos a tu Avex CRM para que puedas mantenerte en contacto con tu círculo desde el primer día.' },
-    fields: [
-      { t: 'note', en: '📱 iPhone: export from iCloud.com → Contacts → select all → Export vCard. Google: contacts.google.com → Export → Google CSV. From another CRM: export to CSV or Excel.', es: '📱 iPhone: exporta desde iCloud.com → Contactos → seleccionar todo → Exportar vCard. Google: contacts.google.com → Exportar → CSV de Google. Desde otro CRM: exporta a CSV o Excel.' },
-      { n: 'contacts_file', t: 'contacts', en: 'Upload your contacts file', es: 'Sube tu archivo de contactos', opt: true, help: { en: 'CSV, Excel or vCard, up to 3 MB. It only goes to our team for the upload.', es: 'CSV, Excel o vCard, hasta 3 MB. Solo lo recibe nuestro equipo para la carga.' } },
-      { n: 'contacts_later', t: 'check1', en: 'I’ll send my contacts later / I don’t have a list yet', es: 'Enviaré mis contactos después / Aún no tengo una lista' },
-      { n: 'contacts_source', t: 'tags', en: 'Where do your contacts come from?', es: '¿De dónde vienen tus contactos?', other: true, o: [o('My phone','Mi teléfono'), o('Google contacts','Contactos de Google'), o('A previous CRM','Un CRM anterior'), o('A spreadsheet','Una hoja de cálculo')] },
-      { row: [
-        { n: 'contacts_count', t: 'text', en: 'About how many?', es: '¿Aproximadamente cuántos?', opt: true },
-        { n: 'avex_status', t: 'select', en: 'Can you log in to Avex?', es: '¿Puedes entrar a Avex?', o: [o(''), o('Yes','Sí'), o('Not yet','Todavía no'), o('Not sure','No estoy seguro/a')] },
+      { n: 'flyer_type', t: 'radio', en: 'What should the flyer promote?', es: '¿Qué debe promocionar el flyer?', other: true,
+        o: [o('Introduce me (meet your agent)','Presentarme (conoce a tu agente)'), o('A listing','Una propiedad'), o('An open house','Un open house')] },
+      { cond: ['flyer_type', /listing|open house/i], fields: [
+        { t: 'note', en: '🏡 Just the address. We pull the price, photos and details from the MLS.', es: '🏡 Solo la dirección. Tomamos el precio, fotos y detalles del MLS.' },
+        { row: [
+          { n: 'listing_address', t: 'text', en: 'Property address or MLS #', es: 'Dirección o N.º MLS' },
+          { n: 'open_house', t: 'text', en: 'Open house date & time', es: 'Fecha y hora del open house', opt: true },
+        ] },
       ] },
-      { n: 'contacts_groups', t: 'text', en: 'Groups or tags you’d like', es: 'Grupos o etiquetas que quieres', opt: true, ph: { en: 'e.g. past clients, sphere, leads, investors', es: 'ej. clientes anteriores, círculo, prospectos, inversionistas' } },
-      { n: 'contacts_consent', t: 'check1', en: 'These are people I know and who expect to hear from me.', es: 'Son personas que conozco y que esperan saber de mí.' },
+      { n: 'deadline', t: 'text', en: 'Need anything by a specific date?', es: '¿Necesitas algo para una fecha específica?', opt: true, ph: { en: 'e.g. cards before Jan 10', es: 'ej. tarjetas antes del 10 de enero' } },
+      { n: 'extras', t: 'textarea', en: 'Anything else for your card, flyer or posts?', es: '¿Algo más para tu tarjeta, flyer o posts?', opt: true, ph: { en: 'A tagline, a client testimonial, a style or colors you like… or leave it to us.', es: 'Una frase, un testimonio de cliente, un estilo o colores que te gusten… o déjanoslo a nosotros.' } },
     ] },
 
-  { id: 'final', en: 'Last details', es: 'Últimos detalles',
-    d: { en: 'Almost done.', es: 'Ya casi terminamos.' },
+  { id: 'profiles', en: 'Profiles & contacts', es: 'Perfiles y contactos', deliv: ['Online RE Profiles', 'Avex CRM Contact Upload'],
+    d: { en: 'We refresh your profiles with your new photo, bio and Avanti Way details, and load your contacts into Avex.', es: 'Actualizamos tus perfiles con tu foto, biografía y datos de Avanti Way, y cargamos tus contactos en Avex.' },
     fields: [
-      { n: 'deadline', t: 'text', en: 'Do you need anything by a specific date?', es: '¿Necesitas algo para una fecha específica?', opt: true, ph: { en: 'e.g. cards before my first open house on Jan 10', es: 'ej. tarjetas antes de mi primer open house el 10 de enero' } },
-      { n: 'anything_else', t: 'textarea', en: 'Anything else we should know?', es: '¿Algo más que debamos saber?', opt: true },
+      { t: 'profiles', en: 'Tap what you have', es: 'Toca lo que tienes',
+        list: ['Zillow', 'Realtor.com', 'Homes.com', 'Google Business Profile', 'LinkedIn', 'Facebook page', 'Instagram'],
+        o: [o('I have one','Tengo uno'), o('Please create it','Por favor créenlo'), o('Skip','Omitir')] },
+      { n: 'profile_access', t: 'radio', en: 'How should we get it done?', es: '¿Cómo lo hacemos?',
+        help: { en: '🔒 No passwords in this form. For Facebook and Instagram we just send a request you approve with one tap.', es: '🔒 Sin contraseñas en este formulario. Para Facebook e Instagram te enviamos una solicitud que apruebas con un toque.' },
+        o: [o('Text me simple steps, I’ll tap approve or paste','Envíenme pasos simples por texto, yo apruebo o pego'), o('I’ll share my logins through a secure one-time link','Compartiré mis accesos por un link seguro de un solo uso'), o('Call me and walk me through it','Llámenme y me guían')] },
+      { n: 'contacts_file', t: 'contacts', en: 'Upload your contacts for Avex', es: 'Sube tus contactos para Avex', opt: true, help: { en: 'iPhone: iCloud.com → Contacts → select all → Export vCard. Google: contacts.google.com → Export. CSV, Excel or vCard, up to 3 MB.', es: 'iPhone: iCloud.com → Contactos → seleccionar todo → Exportar vCard. Google: contacts.google.com → Exportar. CSV, Excel o vCard, hasta 3 MB.' } },
+      { n: 'contacts_later', t: 'check1', en: 'I’ll send my contacts later / help me export them', es: 'Enviaré mis contactos después / ayúdenme a exportarlos' },
+      { n: 'contacts_consent', t: 'check1', en: 'These are people I know and who expect to hear from me.', es: 'Son personas que conozco y que esperan saber de mí.' },
     ] },
 ];
 const N = STEPS.length + 1;   // + review
@@ -720,6 +644,7 @@ function renderField(fd) {
     }
     case 'checks': return `<div class="field">${label(fd)}<div class="check-list">${fd.o.map((x) => `<label class="check"><input type="checkbox" data-group="${fd.n}" value="${esc(x.v)}" /> <span>${esc(optLabel(x))}</span></label>`).join('')}</div></div>`;
     case 'check1': return `<div class="field"><label class="check"><input type="checkbox" name="${fd.n}" /> <span>${esc(L(fd))}</span></label></div>`;
+    case 'voice': return `<div class="field">${label(fd)}<div class="rec-row"><button type="button" class="rec-btn" data-rec="${fd.n}" data-max="${fd.max || 3}">${lang === 'es' ? '🎙️ Grabar' : '🎙️ Record'}</button><span class="rec-time" data-rect="${fd.n}"></span></div><label class="file-upload-area" data-drop="${fd.n}" style="padding:14px"><input type="file" hidden data-upload="${fd.n}" data-kind="voice" data-max="${fd.max || 3}" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm" /><div class="file-upload-sub">${lang === 'es' ? 'o sube una nota de voz' : 'or upload a voice memo'}</div></label><div class="thumbs" data-thumbs="${fd.n}"></div>${help(fd)}</div>`;
     case 'upload': return `<div class="field">${label(fd)}<label class="file-upload-area" data-drop="${fd.n}"><input type="file" hidden multiple data-upload="${fd.n}" data-kind="${fd.kind}" data-max="${fd.max || 5}" accept="image/*,.svg,.ai,.eps,.pdf,.psd,.heic" /><div class="file-upload-icon">⬆️</div><div class="file-upload-text">${u('upload')}</div><div class="file-upload-sub">${u('upload_sub')}</div></label><div class="thumbs" data-thumbs="${fd.n}"></div>${help(fd)}</div>`;
     case 'contacts': return `<div class="field">${label(fd)}<label class="file-upload-area" data-drop="contacts"><input type="file" hidden data-contacts accept=".csv,.xlsx,.xls,.vcf,.txt,.numbers" /><div class="file-upload-icon">📇</div><div class="file-upload-text">${u('upload')}</div><div class="file-upload-sub">${u('upload_sub')}</div></label><div class="thumbs" data-thumbs="contacts"></div>${help(fd)}</div>`;
     case 'profiles': return `<div class="field">${label(fd)}${fd.list.map((p) => `<div class="profile-row" data-profile="${esc(p)}"><div class="p-name">${esc(p)}</div><div><div class="radio-group" data-pgroup>${fd.o.map((x) => `<span class="radio-pill" data-value="${esc(x.v)}">${esc(optLabel(x))}</span>`).join('')}</div><input type="text" data-plink placeholder="${lang === 'es' ? 'Link a tu perfil' : 'Link to your profile'}" style="display:none" /></div></div>`).join('')}</div>`;
@@ -853,6 +778,32 @@ function readContacts(file) {
   rd.readAsDataURL(file);
 }
 
+
+// ── voice note recorder (MediaRecorder; falls back to the upload box) ──
+let rec = null;
+async function toggleRec(btn) {
+  const n = btn.dataset.rec, tEl = document.querySelector(`[data-rect="${n}"]`);
+  if (rec) { rec.mr.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { alert(lang === 'es' ? 'Tu navegador no permite grabar aquí. Sube una nota de voz de tu teléfono.' : 'Your browser can’t record here. Please upload a voice memo from your phone.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { alert(lang === 'es' ? 'Necesitamos permiso para usar el micrófono.' : 'We need permission to use your microphone.'); return; }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+  const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+  const chunks = [], t0 = Date.now();
+  rec = { mr, timer: setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tEl.textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= 600) mr.stop(); }, 500) };
+  btn.textContent = lang === 'es' ? '⏹ Detener' : '⏹ Stop'; btn.classList.add('on');
+  mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = () => {
+    clearInterval(rec.timer); rec = null; stream.getTracks().forEach((t) => t.stop());
+    btn.textContent = lang === 'es' ? '🎙️ Grabar otra' : '🎙️ Record another'; btn.classList.remove('on'); tEl.textContent = '';
+    const mime = mr.mimeType || type || 'audio/webm', ext = /mp4/.test(mime) ? 'm4a' : 'webm';
+    const file = new File(chunks, `voice-note-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`, { type: mime.split(';')[0] });
+    uploadFiles(n, 'voice', Number(btn.dataset.max), [file]);
+  };
+  mr.start(1000);
+}
+
 // ── wiring ──
 function wire() {
   const f = document.getElementById('f');
@@ -879,6 +830,7 @@ function wire() {
       uploadFiles(inp.dataset.upload, inp.dataset.kind, Number(inp.dataset.max), e.dataTransfer.files);
     });
   });
+  f.querySelectorAll('[data-rec]').forEach((btn) => btn.addEventListener('click', () => toggleRec(btn)));
   f.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
   document.querySelectorAll('.progress-list li').forEach((l) => { l.style.cursor = 'pointer'; l.addEventListener('click', () => go(Number(l.dataset.step))); });
   document.getElementById('send').addEventListener('click', send);
@@ -900,7 +852,7 @@ function renderReview() {
     for (const fd of flat(s.fields)) {
       if (fd.t === 'note') continue;
       if (fd.t === 'profiles') { profiles.forEach((p) => { if (p.status) h += row(p.name, [p.status, p.link].filter(Boolean).join(' · ')); }); continue; }
-      if (fd.t === 'upload') { const n = (state.files[fd.n] || []).length; if (n) h += row(L(fd), `${n} ✓`); continue; }
+      if (fd.t === 'upload' || fd.t === 'voice') { const n = (state.files[fd.n] || []).length; if (n) h += row(L(fd), `${n} ✓`); continue; }
       if (fd.t === 'contacts') { if (state.contacts) h += row(L(fd), state.contacts.name); continue; }
       const v = a[fd.n];
       const shown = Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '') : v;
