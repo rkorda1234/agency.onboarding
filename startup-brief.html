@@ -877,7 +877,7 @@ async function send(e) {
   try {
     const d = collect();
     const files = Object.values(state.files).flat().filter((x) => x.path).map((x) => ({ kind: x.kind, path: x.path, name: x.name }));
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: KEY, website: document.querySelector('[name=website_hp]').value, lang, answers: d.answers, profiles: d.profiles, files, contacts: state.contacts }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: KEY, website: document.querySelector('[name=website_hp]').value, lang, answers: d.answers, profiles: d.profiles, files, contacts: state.contacts, link: { email: Q.get('email') || '', phone: Q.get('phone') || '' } }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || u('err'));
     try { localStorage.removeItem(STORE); } catch (x) {}
