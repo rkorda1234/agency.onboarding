@@ -1,3 +1,6 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/start-up", "destination": "/startup-brief", "permanent": false }
+  ]
 }
